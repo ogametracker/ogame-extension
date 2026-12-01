@@ -354,6 +354,9 @@ function getCoordinateType(elem: Element): PlanetType {
     if (elem.querySelector('figure.tf') != null) {
         return PlanetType.debrisField;
     }
+    if (elem.querySelector('figure.anomaly') != null) {
+        return PlanetType.anomaly;
+    }
 
     _throw('invalid coordinate type');
 }
