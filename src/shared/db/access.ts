@@ -28,7 +28,18 @@ async function getDatabase<TSchema>(
 ): Promise<IDBPDatabase<TSchema>> {
     let dbPromise = databases[name];
     if (dbPromise == null) {
-        databases[name] = dbPromise = openDB<TSchema>(name, DbVersion, { upgrade });
+        const openPromise = openDB<TSchema>(name, DbVersion, {
+            upgrade,
+            // Another context (e.g. a newer extension version or deleting all data) needs this database.
+            // Connections are kept open, so without closing it here, the other request would wait forever.
+            blocking: () => {
+                if (databases[name] == openPromise) {
+                    delete databases[name];
+                }
+                void openPromise.then(db => db.close());
+            },
+        });
+        databases[name] = dbPromise = openPromise;
         const db = await dbPromise;
         db.addEventListener('close', ev => delete databases[name]);
     }
