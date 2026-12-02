@@ -31,6 +31,11 @@
                 :notification="notification"
                 @remove="notifications.delete(id)"
             />
+            <AnomalyRewardTrackingNotification
+                v-else-if="notification.type === NotificationType.AnomalyRewardTracking"
+                :notification="notification"
+                @remove="notifications.delete(id)"
+            />
         </template>
     </div>
 </template>
@@ -43,6 +48,7 @@ import { MessageType } from '@ogame-tracker/shared/messages/MessageType';
 import { NotificationType } from '@ogame-tracker/shared/messages/notifications';
 import type { MessageOgameMeta, NoDataMessage } from '@ogame-tracker/shared/messages/Message';
 import type {
+    AnomalyRewardTrackingNotificationMessage,
     CombatTrackingNotificationMessage,
     DebrisFieldReportTrackingNotificationMessage,
     ExpeditionTrackingLostFleetNotificationMessage,
@@ -57,8 +63,10 @@ import ExpeditionTrackingLostFleetNotification from './components/notifications/
 import CombatTrackingNotification from './components/notifications/CombatTrackingNotification.vue';
 import DebrisFieldReportTrackingNotification from './components/notifications/DebrisFieldReportTrackingNotification.vue';
 import LifeformDiscoveryTrackingNotification from './components/notifications/LifeformDiscoveryTrackingNotification.vue';
+import AnomalyRewardTrackingNotification from './components/notifications/AnomalyRewardTrackingNotification.vue';
 
 type NotificationMessage =
+    | AnomalyRewardTrackingNotificationMessage
     | CombatTrackingNotificationMessage
     | DebrisFieldReportTrackingNotificationMessage
     | ExpeditionTrackingLostFleetNotificationMessage

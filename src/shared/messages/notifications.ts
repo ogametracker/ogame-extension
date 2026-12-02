@@ -15,7 +15,19 @@ export enum NotificationType {
     CombatTracking = 'message-tracking/combats',
     DebrisFieldReportTracking = 'message-tracking/debris-field-reports',
     LifeformDiscoveryTracking = 'message-tracking/lifeform-discoveries',
+    AnomalyRewardTracking = 'message-tracking/anomaly-rewards',
 }
+
+export interface AnomalyRewardTrackingNotificationMessageData {
+    count: number;
+    resources: Record<ResourceType, number>;
+    ships: number;
+}
+
+export type AnomalyRewardTrackingNotificationMessage = NotificationMessage<
+    NotificationType.AnomalyRewardTracking,
+    AnomalyRewardTrackingNotificationMessageData
+>;
 
 export interface BasicNotificationData<T extends NotificationType> {
     messageId?: string;

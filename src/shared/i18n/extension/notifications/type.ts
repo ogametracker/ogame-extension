@@ -7,6 +7,11 @@ export interface NotificationTranslations {
         title: (value: string) => string;
         message: (value: string) => string;
     };
+    anomalyRewardTracking: {
+        title: (value: string) => string;
+        message: (value: string) => string;
+        ships: string;
+    };
     expeditionTracking: {
         fleetLost: {
             title: (value: string) => string;

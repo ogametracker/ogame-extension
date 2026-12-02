@@ -22,6 +22,12 @@ import { _logError } from '@ogame-tracker/shared/utils/_log';
 import { _throw } from '@ogame-tracker/shared/utils/_throw';
 import { messageTrackingUuid } from '@ogame-tracker/shared/uuid';
 import { cssClasses } from './utils';
+import {
+    AnomalyRewardTrackingNotificationMessage,
+    AnomalyRewardTrackingNotificationMessageData,
+    NotificationType,
+} from '@ogame-tracker/shared/messages/notifications';
+import { v4 } from 'uuid';
 
 // technology names used as attributes of <technology-icon> elements
 const shipTypesByTechnologyName: Record<string, ShipType> = {
@@ -52,10 +58,14 @@ function onRewardMessage(message: Message<MessageType, any>) {
     switch (message.type) {
         case MessageType.AnomalyReward:
         case MessageType.NewAnomalyReward: {
-            const { id } = (message as AnomalyRewardMessage).data;
-            const div = document.querySelector(`div.msg[data-msg-id="${id}"]`);
+            const reward = (message as AnomalyRewardMessage).data;
+            const div = document.querySelector(`div.msg[data-msg-id="${reward.id}"]`);
             div?.classList.remove(cssClasses.messages.waitingToBeProcessed);
             div?.classList.add(cssClasses.messages.processed, cssClasses.messages.anomalyReward);
+
+            if (message.type == MessageType.NewAnomalyReward) {
+                addToNotification(reward);
+            }
             break;
         }
 
@@ -71,6 +81,31 @@ function onRewardMessage(message: Message<MessageType, any>) {
             break;
         }
     }
+}
+
+const notificationId = v4();
+const totalRewards: AnomalyRewardTrackingNotificationMessageData = {
+    count: 0,
+    resources: createRecord(ResourceTypes, 0),
+    ships: 0,
+};
+
+function addToNotification(reward: AnomalyReward) {
+    totalRewards.count++;
+    ResourceTypes.forEach(resource => (totalRewards.resources[resource] += reward.resources[resource]));
+    totalRewards.ships += Object.values(reward.ships).reduce((acc, amount) => acc + (amount ?? 0), 0);
+
+    const notification: AnomalyRewardTrackingNotificationMessage = {
+        type: MessageType.Notification,
+        ogameMeta: getOgameMeta(),
+        senderUuid: messageTrackingUuid,
+        data: {
+            type: NotificationType.AnomalyRewardTracking,
+            messageId: notificationId,
+            ...totalRewards,
+        },
+    };
+    sendMessage(notification);
 }
 
 function trackRewardMessages(messages: Element[]) {
