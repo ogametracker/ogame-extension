@@ -57,6 +57,23 @@ const loading = ref(true);
 /** resource units of the ships lost per anomaly */
 const lostResourceUnitsPerAnomaly = ref<Record<number, Record<ResourceType, number>>>({});
 
+/** anomalies known from combat reports, these also contain the anomaly id and position */
+const combatAnomalies = ref<AnomalyMission[]>([]);
+
+/** all anomalies with known id and position, from "fleet is holding" messages and combat reports */
+const knownAnomalies = computed<AnomalyMission[]>(() => {
+    const result: Record<number, AnomalyMission> = {};
+    for (const anomaly of [...anomalyRewardStore.missions, ...combatAnomalies.value]) {
+        const known = result[anomaly.anomalyId];
+        result[anomaly.anomalyId] = {
+            ...(known ?? anomaly),
+            name: known?.name ?? anomaly.name,
+            date: Math.min(known?.date ?? anomaly.date, anomaly.date),
+        };
+    }
+    return Object.values(result);
+});
+
 const i18n = computed(() => translations().extension.anomalies.missions);
 
 const columns = computed<GridTableColumn<keyof MissionRow>[]>(() => [
@@ -93,10 +110,10 @@ const missionsByAnomaly = computed(() => {
         return summary;
     };
 
-    for (const mission of anomalyRewardStore.missions) {
-        const summary = getSummary(`${mission.anomalyId}`, mission.date);
-        summary.name = mission.name;
-        summary.coordinates = mission.coordinates;
+    for (const anomaly of knownAnomalies.value) {
+        const summary = getSummary(`${anomaly.anomalyId}`, anomaly.date);
+        summary.name = anomaly.name;
+        summary.coordinates = anomaly.coordinates;
     }
 
     for (const cost of anomalyRewardStore.costs) {
@@ -109,7 +126,7 @@ const missionsByAnomaly = computed(() => {
     }
 
     for (const reward of anomalyRewardStore.rewards) {
-        const mission = findMission(reward, anomalyRewardStore.missions);
+        const mission = findMission(reward, knownAnomalies.value);
         const { galaxy, system, position } = reward.coordinates;
         const summary = getSummary(
             mission != null ? `${mission.anomalyId}` : `${galaxy}:${system}:${position}`,
@@ -196,10 +213,18 @@ onMounted(async () => {
     const combatReports = await db.getAll('combatReports');
 
     const result: Record<number, Record<ResourceType, number>> = {};
+    const anomalies: AnomalyMission[] = [];
     for (const report of combatReports) {
         if (report.anomalyId == null) {
             continue;
         }
+
+        anomalies.push({
+            anomalyId: report.anomalyId,
+            date: report.date,
+            coordinates: report.coordinates,
+            name: null,
+        });
 
         const lost = (result[report.anomalyId] ??= createRecord(ResourceTypes, 0));
         for (const ship of ShipTypes) {
@@ -208,6 +233,7 @@ onMounted(async () => {
         }
     }
     lostResourceUnitsPerAnomaly.value = result;
+    combatAnomalies.value = anomalies;
 
     loading.value = false;
 });
