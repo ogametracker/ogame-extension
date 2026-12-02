@@ -1,3 +1,4 @@
+import { AnomalyReward } from '@ogame-tracker/shared/models/anomalies/AnomalyReward';
 import { LifeformDiscoveryEvent } from '@ogame-tracker/shared/models/lifeform-discoveries/LifeformDiscoveryEvent';
 import { HighscoreTypeName } from '@ogame-tracker/shared/models/ogame/highscore';
 import { LifeformBuildingType } from '@ogame-tracker/shared/models/ogame/lifeforms/LifeformBuildingType';
@@ -28,6 +29,7 @@ export interface V2ExportedAccount {
     expeditions: ExpeditionEvent[];
     debrisFieldReports: DebrisFieldReport[];
     lifeformDiscoveries?: LifeformDiscoveryEvent[];
+    anomalyRewards?: AnomalyReward[];
     empire: V2ExportedEmpire;
     universeSpecificSettings?: UniverseSpecificSettings;
 }

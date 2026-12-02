@@ -10,6 +10,7 @@ import { AboutTranslations } from './about/type';
 import { CombatsTranslations } from './combats/type';
 import { CommonTranslations } from './common/type';
 import { DebrisFieldsTranslations } from './debrisFields/type';
+import { AnomaliesTranslations } from './anomalies/type';
 import { DonateTranslations } from './donate/type';
 import { EmpireTranslations } from './empire/type';
 import { ExcelExportTranslations } from './excelExport/type';
@@ -45,6 +46,7 @@ export interface ExtensionTranslations {
         combats: CombatsTranslations;
         donate: DonateTranslations;
         debrisFields: DebrisFieldsTranslations;
+        anomalies: AnomaliesTranslations;
         resourceBalance: ResourceBalanceTranslations;
         empire: EmpireTranslations;
         switchAccounts: SwitchAccountsTranslations;

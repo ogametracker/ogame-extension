@@ -63,6 +63,9 @@ export async function getPlayerDatabase(meta: MessageOgameMeta): Promise<IDBPDat
         if (oldVersion < 8) {
             db.createObjectStore('combatReports.ignored');
         }
+        if (oldVersion < 9) {
+            db.createObjectStore('anomalyRewards', { keyPath: 'id' });
+        }
     });
 }
 

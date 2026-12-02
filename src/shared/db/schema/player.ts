@@ -1,3 +1,4 @@
+import { AnomalyReward } from '@ogame-tracker/shared/models/anomalies/AnomalyReward';
 import { CombatReport } from '@ogame-tracker/shared/models/combat-reports/CombatReport';
 import { DebrisFieldReport } from '@ogame-tracker/shared/models/debris-field-reports/DebrisFieldReport';
 import { ExpeditionEvent } from '@ogame-tracker/shared/models/expeditions/ExpeditionEvents';
@@ -140,6 +141,11 @@ export interface OgameTrackerPlayerDbSchema extends DBSchema {
     lifeformDiscoveries: {
         key: number;
         value: LifeformDiscoveryEvent;
+    };
+
+    anomalyRewards: {
+        key: string;
+        value: AnomalyReward;
     };
 
     empire: DbEmpire;

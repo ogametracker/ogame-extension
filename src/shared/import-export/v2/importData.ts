@@ -34,7 +34,7 @@ export type AccountImportCallbackInfo = {
     step:
         | { type: 'account' }
         | {
-              type: 'combat-reports' | 'expeditions' | 'debris-fields' | 'lifeform-discoveries';
+              type: 'combat-reports' | 'expeditions' | 'debris-fields' | 'lifeform-discoveries' | 'anomaly-rewards';
               currentIndex: number;
               total: number;
           }
@@ -121,6 +121,7 @@ export async function importData(data: V2Export, progressCallback?: (info: Impor
                 'debrisFieldReports',
                 'expeditions',
                 'lifeformDiscoveries',
+                'anomalyRewards',
                 'empire',
                 'universeSpecificSettings',
             ],
@@ -194,6 +195,23 @@ export async function importData(data: V2Export, progressCallback?: (info: Impor
 
             const discovery = discoveries[j];
             await lifeformDiscoveryStore.put(discovery);
+        }
+
+        const anomalyRewardStore = tx.objectStore('anomalyRewards');
+        const anomalyRewards = account.anomalyRewards ?? [];
+        for (let j = 0; j < anomalyRewards.length; j++) {
+            progressCallback?.({
+                type: 'importing-account',
+                currentIndex: i,
+                total: data.accounts.length,
+                step: {
+                    type: 'anomaly-rewards',
+                    currentIndex: j,
+                    total: anomalyRewards.length,
+                },
+            });
+
+            await anomalyRewardStore.put(anomalyRewards[j]);
         }
 
         if (account.universeSpecificSettings != null) {

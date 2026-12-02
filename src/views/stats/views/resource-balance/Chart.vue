@@ -61,6 +61,8 @@ import { useExpeditionStore } from '../../data/ExpeditionDataModule';
 import type { DailyExpeditionResult } from '../../data/ExpeditionDataModule';
 import { useDebrisFieldReportStore } from '../../data/DebrisFieldReportDataModule';
 import type { DailyDebrisFieldReportResult } from '../../data/DebrisFieldReportDataModule';
+import { useAnomalyRewardStore } from '../../data/AnomalyRewardDataModule';
+import type { DailyAnomalyRewardResult } from '../../data/AnomalyRewardDataModule';
 import { useSettingsStore } from '../../data/SettingsDataModule';
 import ResourceColorSettings from '@stats/components/settings/colors/ResourceColorSettings.vue';
 import ConversionRateSettings from '@stats/components/settings/ConversionRateSettings.vue';
@@ -75,6 +77,7 @@ interface DayEvents {
     expeditions?: DailyExpeditionResult;
     combatReports?: DailyCombatReportResult;
     debrisFieldReports?: DailyDebrisFieldReportResult;
+    anomalyRewards?: DailyAnomalyRewardResult;
 }
 
 const settingsStore = useSettingsStore();
@@ -84,6 +87,8 @@ const expeditionStore = useExpeditionStore();
 const combatReportStore = useCombatReportStore();
 
 const debrisFieldReportStore = useDebrisFieldReportStore();
+
+const anomalyRewardStore = useAnomalyRewardStore();
 
 const showSettings = ref(false);
 
@@ -126,7 +131,12 @@ const conversionModeText = computed(() => {
 });
 
 const firstDay = computed(() => {
-    return min([expeditionStore.firstDay, combatReportStore.firstDay, debrisFieldReportStore.firstDay]);
+    return min([
+        expeditionStore.firstDay,
+        combatReportStore.firstDay,
+        debrisFieldReportStore.firstDay,
+        anomalyRewardStore.firstDay,
+    ]);
 });
 
 const eventsPerDay = computed<Record<number, DayEvents>>(() => {
@@ -146,6 +156,11 @@ const eventsPerDay = computed<Record<number, DayEvents>>(() => {
         const day = parseInt(dayStr, 10);
         result[day] ??= {};
         result[day].debrisFieldReports = debrisFieldReportStore.dailyResults[day];
+    });
+    Object.keys(anomalyRewardStore.dailyResults).forEach(dayStr => {
+        const day = parseInt(dayStr, 10);
+        result[day] ??= {};
+        result[day].anomalyRewards = anomalyRewardStore.dailyResults[day];
     });
 
     return result;
@@ -201,7 +216,17 @@ function getResource(dayEvents: DayEvents, resource: ResourceType): number {
         getExpeditionResourceAmount(dayEvents.expeditions, resource)
         + getCombatResourceAmount(dayEvents.combatReports, resource)
         + getDebrisFieldResourceAmount(dayEvents.debrisFieldReports, resource)
+        + getAnomalyRewardResourceAmount(dayEvents.anomalyRewards, resource)
     );
+}
+
+function getAnomalyRewardResourceAmount(rewards: DailyAnomalyRewardResult | undefined, resource: ResourceType): number {
+    if (rewards == null) {
+        return 0;
+    }
+
+    // rewarded ships are treated like ships found on expeditions
+    return rewards.resources[resource] + rewards.shipResourceUnits[resource] * includeFoundShipsFactor.value[resource];
 }
 
 function getExpeditionResourceAmount(expeditions: DailyExpeditionResult | undefined, resource: ResourceType): number {

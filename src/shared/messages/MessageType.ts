@@ -16,6 +16,10 @@ export enum MessageType {
     TrackDebrisFieldReport = 'debris-fields/track',
     TrackManualDebrisFieldReport = 'debris-fields/track-manually',
 
+    // anomalies
+    TrackAnomalyReward = 'anomalies/track-reward',
+    NewAnomalyReward = 'anomalies/new-reward',
+
     // combat reports
     CombatReport = 'combat-reports/single',
     NewCombatReport = 'combat-reports/new',

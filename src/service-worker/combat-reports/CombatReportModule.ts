@@ -182,6 +182,7 @@ export class CombatReportModule {
             result,
             isExpedition: ogameCombatReport.isExpedition,
             isAnomaly: ogameCombatReport.isAnomaly,
+            anomalyId: ogameCombatReport.anomalyId ?? undefined,
             loot,
             debrisField,
             lostShips,
@@ -194,6 +195,11 @@ export class CombatReportModule {
      * Such reports have no `isAnomaly` flag and are tracked again once to fix their classification.
      */
     #mayBeUnclassifiedAnomalyCombat(report: CombatReport): boolean {
+        if (report.isAnomaly) {
+            // anomaly combats tracked before the anomaly id was saved
+            return report.anomalyId == null;
+        }
+
         return report.isAnomaly == null && !report.isExpedition && report.coordinates.type == PlanetType.moon;
     }
 }

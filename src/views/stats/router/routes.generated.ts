@@ -40,6 +40,74 @@ export default [
                 ],
             },
             {
+                meta: {"color":"#8e44ad"},
+                redirect: {"name":"anomalies/balance"},
+                name: "anomalies",
+                path: "anomalies",
+                component: () => import("../views/anomalies/Index.vue"),
+                children: [
+                    {
+                        redirect: {"name":"anomalies/balance/chart"},
+                        name: "anomalies/balance",
+                        path: "balance",
+                        component: () => import("../views/anomalies/balance/Index.vue"),
+                        children: [
+                            {
+                                name: "anomalies/balance/chart",
+                                path: "chart",
+                                component: () => import("../views/anomalies/balance/Chart.vue"),
+                            },
+                            {
+                                name: "anomalies/balance/table",
+                                path: "table",
+                                component: () => import("../views/anomalies/balance/Table.vue"),
+                            },
+                        ],
+                    },
+                    {
+                        name: "anomalies/missions",
+                        path: "missions",
+                        component: () => import("../views/anomalies/missions/Index.vue"),
+                    },
+                    {
+                        redirect: {"name":"anomalies/resources/chart"},
+                        name: "anomalies/resources",
+                        path: "resources",
+                        component: () => import("../views/anomalies/resources/Index.vue"),
+                        children: [
+                            {
+                                name: "anomalies/resources/chart",
+                                path: "chart",
+                                component: () => import("../views/anomalies/resources/Chart.vue"),
+                            },
+                            {
+                                name: "anomalies/resources/table",
+                                path: "table",
+                                component: () => import("../views/anomalies/resources/Table.vue"),
+                            },
+                        ],
+                    },
+                    {
+                        redirect: {"name":"anomalies/ships/chart"},
+                        name: "anomalies/ships",
+                        path: "ships",
+                        component: () => import("../views/anomalies/ships/Index.vue"),
+                        children: [
+                            {
+                                name: "anomalies/ships/chart",
+                                path: "chart",
+                                component: () => import("../views/anomalies/ships/Chart.vue"),
+                            },
+                            {
+                                name: "anomalies/ships/table",
+                                path: "table",
+                                component: () => import("../views/anomalies/ships/Table.vue"),
+                            },
+                        ],
+                    },
+                ],
+            },
+            {
                 redirect: {"name":"combats/overview"},
                 meta: {"color":"#c51b00"},
                 name: "combats",

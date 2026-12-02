@@ -15,6 +15,7 @@ import { de as expeditions } from './expeditions/de';
 import { de as combats } from './combats/de';
 import { de as donate } from './donate/de';
 import { de as debrisFields } from './debrisFields/de';
+import { de as anomalies } from './anomalies/de';
 import { de as resourceBalance } from './resourceBalance/de';
 import { de as empire } from './empire/de';
 import { de as switchAccounts } from './switchAccounts/de';
@@ -47,6 +48,7 @@ export const de: ExtensionTranslations = {
         combats,
         donate,
         debrisFields,
+        anomalies,
         resourceBalance,
         empire,
         switchAccounts,

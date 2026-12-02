@@ -372,6 +372,7 @@ function parseCombatReportData(element: Element): OgameCombatReport {
         },
         isExpedition: rawDefenderInfo.coordinates.position == 16,
         isAnomaly,
+        anomalyId: isAnomaly ? (rawDefenderInfo.id ?? null) : null,
 
         isEspionageCombat,
 
