@@ -76,13 +76,16 @@ export interface ExcelExportTranslations {
         debrisField: string;
         moon: string;
         planet: string;
+        anomaly: string;
         expeditionCombat: string;
         playerCombat: string;
+        anomalyCombat: string;
         pirates: string;
         aliens: string;
 
         againstPlayers: string;
         onExpeditions: string;
+        onAnomalies: string;
     };
     debrisFields: {
         prefix: string;

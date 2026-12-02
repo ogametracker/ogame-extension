@@ -17,22 +17,27 @@ import { ShipTypes, ShipByTypes } from '@ogame-tracker/shared/models/ogame/ships
 import { multiplyCost } from '@ogame-tracker/shared/models/ogame/common/Cost';
 import { useUniversesAndAccountsStore } from './UniversesAndAccountsDataModule';
 
+export type CombatCategory = 'onExpeditions' | 'againstPlayers' | 'onAnomalies';
+export const CombatCategories: CombatCategory[] = ['againstPlayers', 'onExpeditions', 'onAnomalies'];
+
+export function getCombatCategory(report: CombatReport): CombatCategory {
+    if (report.isAnomaly) {
+        return 'onAnomalies';
+    }
+
+    return report.isExpedition ? 'onExpeditions' : 'againstPlayers';
+}
+
 export interface DailyCombatReportResult {
     date: number;
-    results: {
-        onExpeditions: Record<CombatResultType, number>;
-        againstPlayers: Record<CombatResultType, number>;
-    };
-    lostShips: {
-        onExpeditions: {
+    results: Record<CombatCategory, Record<CombatResultType, number>>;
+    lostShips: Record<
+        CombatCategory,
+        {
             ships: Record<ShipType, number>;
             resourceUnits: Record<ResourceType, number>;
-        };
-        againstPlayers: {
-            ships: Record<ShipType, number>;
-            resourceUnits: Record<ResourceType, number>;
-        };
-    };
+        }
+    >;
 
     loot: {
         gained: Record<ResourceType, number>;
@@ -114,15 +119,10 @@ export const useCombatReportStore = defineStore('combatReport', () => {
         dailyResults.value[day] ??= getNewDailyResult(day);
         const dailyResult = dailyResults.value[day];
 
-        if (report.isExpedition) {
-            dailyResult.results.onExpeditions[report.result]++;
-        } else {
-            dailyResult.results.againstPlayers[report.result]++;
-        }
+        const category = getCombatCategory(report);
+        dailyResult.results[category][report.result]++;
 
-        const lostShips = report.isExpedition
-            ? dailyResult.lostShips.onExpeditions
-            : dailyResult.lostShips.againstPlayers;
+        const lostShips = dailyResult.lostShips[category];
         for (const ship of ShipTypes) {
             lostShips.ships[ship] += report.lostShips[ship];
 
@@ -153,20 +153,11 @@ export const useCombatReportStore = defineStore('combatReport', () => {
                 gained: createRecord(ResourceTypes, 0),
                 total: createRecord(ResourceTypes, 0),
             },
-            lostShips: {
-                onExpeditions: {
-                    ships: createRecord(ShipTypes, 0),
-                    resourceUnits: createRecord(ResourceTypes, 0),
-                },
-                againstPlayers: {
-                    ships: createRecord(ShipTypes, 0),
-                    resourceUnits: createRecord(ResourceTypes, 0),
-                },
-            },
-            results: {
-                onExpeditions: createRecord(CombatResultTypes, 0),
-                againstPlayers: createRecord(CombatResultTypes, 0),
-            },
+            lostShips: createRecord(CombatCategories, () => ({
+                ships: createRecord(ShipTypes, 0),
+                resourceUnits: createRecord(ResourceTypes, 0),
+            })),
+            results: createRecord(CombatCategories, () => createRecord(CombatResultTypes, 0)),
         };
     }
 

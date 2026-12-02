@@ -11,6 +11,7 @@ export const pt_pt: RecursivePartial<CombatsTranslations> = {
         subHeaders: {
             againstPlayers: 'Contra Jogadoress',
             onExpeditions: 'Em Expedições',
+            onAnomalies: 'Em Anomalias',
 
             amount: 'Quantidade',
             resources: 'Unidades de Recursos',

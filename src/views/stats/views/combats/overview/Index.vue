@@ -20,6 +20,10 @@ const navItems = computed<ListNavItem[]>(() => {
             label: translations().extension.combats.tabHeaders.subHeaders.onExpeditions,
             to: { name: 'combats/overview/on-expeditions' },
         },
+        {
+            label: translations().extension.combats.tabHeaders.subHeaders.onAnomalies,
+            to: { name: 'combats/overview/on-anomalies' },
+        },
     ];
 });
 </script>
