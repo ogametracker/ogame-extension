@@ -1,41 +1,20 @@
 import { sendMessage } from '@ogame-tracker/shared/communication/sendMessage';
-import { getLanguage } from '@ogame-tracker/shared/i18n/getLanguage';
-import i18nShips from '@ogame-tracker/shared/i18n/ogame/ships';
 import { MessageType } from '@ogame-tracker/shared/messages/MessageType';
-import { TrackAnomalyRewardMessage } from '@ogame-tracker/shared/messages/tracking/anomalies';
-import { AnomalyReward, AnomalyRewardMission } from '@ogame-tracker/shared/models/anomalies/AnomalyReward';
-import { ResourceType, ResourceTypes } from '@ogame-tracker/shared/models/ogame/resources/ResourceType';
-import { ShipType } from '@ogame-tracker/shared/models/ogame/ships/ShipType';
+import { TrackAnomalyCostMessage } from '@ogame-tracker/shared/messages/tracking/anomalies';
+import { AnomalyCost, AnomalyCostMission } from '@ogame-tracker/shared/models/anomalies/AnomalyCost';
 import { getOgameMeta } from '@ogame-tracker/shared/ogame-web/getOgameMeta';
-import { createRecord } from '@ogame-tracker/shared/utils/createRecord';
-import { _logDebug, _logWarning } from '@ogame-tracker/shared/utils/_log';
+import { _logDebug } from '@ogame-tracker/shared/utils/_log';
 import { empireTrackingUuid } from '@ogame-tracker/shared/uuid';
+
+// The rewards themselves are tracked from the "anomaly reward arrived" messages.
+// The lithium (or dark matter) cost of collecting them is only shown on this page, so it is tracked when collecting.
 
 // all ways to collect anomaly rewards: directly, via the confirmation overlay or by paying dark matter instead of lithium
 const collectButtonSelector = '.directCollect, .orionCollectConfirm, .orionCollectDarkMatterConfirm';
+// completed missions show the cost below the rewards, running missions inside the collect button
+const lithiumCostSelector = '.missionCompletedCost, .collectRewards .btnSub';
 const collectResultTimeoutMs = 15_000;
 const missionMetaStorageKey = 'ogame-tracker.orion.mission-meta';
-
-// technology names used as attributes of <technology-icon> elements
-const shipTypesByTechnologyName: Record<string, ShipType> = {
-    transportersmall: ShipType.smallCargo,
-    transporterlarge: ShipType.largeCargo,
-    fighterlight: ShipType.lightFighter,
-    fighterheavy: ShipType.heavyFighter,
-    cruiser: ShipType.cruiser,
-    battleship: ShipType.battleship,
-    colonyship: ShipType.colonyShip,
-    recycler: ShipType.recycler,
-    espionageprobe: ShipType.espionageProbe,
-    bomber: ShipType.bomber,
-    solarsatellite: ShipType.solarSatellite,
-    destroyer: ShipType.destroyer,
-    deathstar: ShipType.deathStar,
-    interceptor: ShipType.battlecruiser,
-    resbuggy: ShipType.crawler,
-    reaper: ShipType.reaper,
-    explorer: ShipType.pathfinder,
-};
 
 const collectingAnomalies = new Set<number>();
 
@@ -47,7 +26,7 @@ export function trackOrionPage() {
     });
     observer.observe(document.documentElement, { subtree: true, childList: true });
 
-    // capture phase: the rewards must be read before OGame refreshes the mission list
+    // capture phase: the cost must be read before OGame refreshes the mission list
     document.addEventListener('click', event => void onClick(event), true);
 }
 
@@ -65,11 +44,7 @@ async function onClick(event: MouseEvent) {
         return;
     }
 
-    const reward = readReward(button, anomalyId);
-    if (reward == null) {
-        _logWarning(`could not read rewards of anomaly ${anomalyId}`);
-        return;
-    }
+    const cost = readCost(button, anomalyId);
 
     collectingAnomalies.add(anomalyId);
     try {
@@ -79,10 +54,10 @@ async function onClick(event: MouseEvent) {
             return;
         }
 
-        const message: TrackAnomalyRewardMessage = {
-            type: MessageType.TrackAnomalyReward,
+        const message: TrackAnomalyCostMessage = {
+            type: MessageType.TrackAnomalyCost,
             ogameMeta: getOgameMeta(),
-            data: reward,
+            data: cost,
             senderUuid: empireTrackingUuid,
         };
         sendMessage(message);
@@ -91,59 +66,18 @@ async function onClick(event: MouseEvent) {
     }
 }
 
-function readReward(button: Element, anomalyId: number): AnomalyReward | null {
+function readCost(button: Element, anomalyId: number): AnomalyCost {
     const overlay = button.closest('.orionCollectRewards, .orionCollectRewardsDarkMatter');
     const card = document.querySelector(`.anomalyMission[data-space-object-id="${anomalyId}"]`);
 
-    // prefer the overlay because it shows exactly what is collected.
-    // the mission card also previews the expected total rewards ("≈ amount") outside of `.rewardsCell`, those are skipped
-    const getCollectableLines = (root: Element | null | undefined) =>
-        [...(root?.querySelectorAll('.rewardLine') ?? [])].filter(
-            line =>
-                (root == overlay || line.closest('.rewardsCell') != null)
-                && !line.querySelector('.rewardAmount')?.textContent?.includes('≈'),
-        );
-    let lines = getCollectableLines(overlay);
-    if (lines.length == 0) {
-        lines = getCollectableLines(card);
-    }
-    if (lines.length == 0) {
-        return null;
-    }
-
-    const resources = createRecord(ResourceTypes, 0);
-    const ships: Partial<Record<ShipType, number>> = {};
-    const other: AnomalyReward['other'] = [];
-
-    for (const line of lines) {
-        const name = line.querySelector('.rewardName')?.textContent?.trim() ?? '';
-        const amount = parseNumber(line.querySelector('.rewardAmount')?.textContent) ?? 0;
-
-        const resource = getResourceType(line);
-        if (resource != null) {
-            resources[resource] += amount;
-            continue;
-        }
-
-        const ship = getShipType(line, name);
-        if (ship != null) {
-            ships[ship] = (ships[ship] ?? 0) + amount;
-            continue;
-        }
-
-        other.push({ name, amount });
-    }
-
-    const darkMatterPrice = button.matches('.orionCollectDarkMatterConfirm')
+    const darkMatter = button.matches('.orionCollectDarkMatterConfirm')
         ? (parseNumber(button.closest('[data-dark-matter-price]')?.getAttribute('data-dark-matter-price')) ?? 0)
         : 0;
-    // completed missions show the cost below the rewards, running missions inside the collect button
-    const costSelector = '.missionCompletedCost, .collectRewards .btnSub';
-    const lithiumCost =
-        darkMatterPrice > 0
+    const lithium =
+        darkMatter > 0
             ? 0
-            : (parseNumber(overlay?.querySelector(costSelector)?.textContent)
-              ?? parseNumber(card?.querySelector(costSelector)?.textContent)
+            : (parseNumber(overlay?.querySelector(lithiumCostSelector)?.textContent)
+              ?? parseNumber(card?.querySelector(lithiumCostSelector)?.textContent)
               ?? 0);
 
     const date = Date.now();
@@ -152,41 +86,9 @@ function readReward(button: Element, anomalyId: number): AnomalyReward | null {
         date,
         anomalyId,
         mission: getMissionMeta(anomalyId, card),
-        resources,
-        ships,
-        other,
-        cost: {
-            lithium: lithiumCost,
-            darkMatter: darkMatterPrice,
-        },
+        lithium,
+        darkMatter,
     };
-}
-
-function getResourceType(line: Element): ResourceType | null {
-    const icon = line.querySelector('resource-icon');
-    return ResourceTypes.find(resource => icon?.classList.contains(resource)) ?? null;
-}
-
-function getShipType(line: Element, name: string): ShipType | null {
-    const icon = line.querySelector('technology-icon');
-    if (icon == null) {
-        return null;
-    }
-
-    const byTechnologyName = [...icon.attributes]
-        .map(attr => shipTypesByTechnologyName[attr.name])
-        .find(ship => ship != null);
-    if (byTechnologyName != null) {
-        return byTechnologyName;
-    }
-
-    const language = getLanguage(getOgameMeta().userLanguage);
-    if (language == null) {
-        return null;
-    }
-    const shipNames = i18nShips[language];
-    const byName = Object.entries(shipNames).find(([, shipName]) => shipName == name)?.[0];
-    return byName != null ? (parseInt(byName, 10) as ShipType) : null;
 }
 
 function waitForCollectResult(): Promise<'success' | 'error' | 'timeout'> {
@@ -251,7 +153,7 @@ function cacheMissionMeta() {
     }
 }
 
-function getMissionMeta(anomalyId: number, card: Element | null): AnomalyRewardMission {
+function getMissionMeta(anomalyId: number, card: Element | null): AnomalyCostMission {
     cacheMissionMeta();
     return (
         loadMissionMetaCache()[anomalyId] ?? {
@@ -262,7 +164,7 @@ function getMissionMeta(anomalyId: number, card: Element | null): AnomalyRewardM
     );
 }
 
-function loadMissionMetaCache(): Record<number, AnomalyRewardMission> {
+function loadMissionMetaCache(): Record<number, AnomalyCostMission> {
     try {
         return JSON.parse(sessionStorage.getItem(missionMetaStorageKey) ?? '{}');
     } catch {

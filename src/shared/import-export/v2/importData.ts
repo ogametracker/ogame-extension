@@ -122,6 +122,8 @@ export async function importData(data: V2Export, progressCallback?: (info: Impor
                 'expeditions',
                 'lifeformDiscoveries',
                 'anomalyRewards',
+                'anomalyMissions',
+                'anomalyCosts',
                 'empire',
                 'universeSpecificSettings',
             ],
@@ -212,6 +214,16 @@ export async function importData(data: V2Export, progressCallback?: (info: Impor
             });
 
             await anomalyRewardStore.put(anomalyRewards[j]);
+        }
+
+        const anomalyMissionStore = tx.objectStore('anomalyMissions');
+        for (const mission of account.anomalyMissions ?? []) {
+            await anomalyMissionStore.put(mission);
+        }
+
+        const anomalyCostStore = tx.objectStore('anomalyCosts');
+        for (const cost of account.anomalyCosts ?? []) {
+            await anomalyCostStore.put(cost);
         }
 
         if (account.universeSpecificSettings != null) {

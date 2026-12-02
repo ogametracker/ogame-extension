@@ -18,7 +18,11 @@ export enum MessageType {
 
     // anomalies
     TrackAnomalyReward = 'anomalies/track-reward',
+    AnomalyReward = 'anomalies/single-reward',
     NewAnomalyReward = 'anomalies/new-reward',
+    TrackAnomalyMission = 'anomalies/track-mission',
+    TrackAnomalyCost = 'anomalies/track-cost',
+    NewAnomalyCost = 'anomalies/new-cost',
 
     // combat reports
     CombatReport = 'combat-reports/single',

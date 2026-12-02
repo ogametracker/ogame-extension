@@ -65,6 +65,8 @@ export async function getPlayerDatabase(meta: MessageOgameMeta): Promise<IDBPDat
         }
         if (oldVersion < 9) {
             db.createObjectStore('anomalyRewards', { keyPath: 'id' });
+            db.createObjectStore('anomalyMissions', { keyPath: 'anomalyId' });
+            db.createObjectStore('anomalyCosts', { keyPath: 'id' });
         }
     });
 }

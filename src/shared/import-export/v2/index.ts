@@ -1,3 +1,5 @@
+import { AnomalyCost } from '@ogame-tracker/shared/models/anomalies/AnomalyCost';
+import { AnomalyMission } from '@ogame-tracker/shared/models/anomalies/AnomalyMission';
 import { AnomalyReward } from '@ogame-tracker/shared/models/anomalies/AnomalyReward';
 import { LifeformDiscoveryEvent } from '@ogame-tracker/shared/models/lifeform-discoveries/LifeformDiscoveryEvent';
 import { HighscoreTypeName } from '@ogame-tracker/shared/models/ogame/highscore';
@@ -30,6 +32,8 @@ export interface V2ExportedAccount {
     debrisFieldReports: DebrisFieldReport[];
     lifeformDiscoveries?: LifeformDiscoveryEvent[];
     anomalyRewards?: AnomalyReward[];
+    anomalyMissions?: AnomalyMission[];
+    anomalyCosts?: AnomalyCost[];
     empire: V2ExportedEmpire;
     universeSpecificSettings?: UniverseSpecificSettings;
 }

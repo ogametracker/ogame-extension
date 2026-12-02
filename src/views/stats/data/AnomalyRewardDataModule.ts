@@ -2,8 +2,10 @@ import { defineStore } from 'pinia';
 import { computed, onScopeDispose, ref } from 'vue';
 import { createReadiness, listenForMessages } from './lifecycle';
 import type { AnomalyReward } from '@ogame-tracker/shared/models/anomalies/AnomalyReward';
+import type { AnomalyCost } from '@ogame-tracker/shared/models/anomalies/AnomalyCost';
+import type { AnomalyMission } from '@ogame-tracker/shared/models/anomalies/AnomalyMission';
 import { MessageType } from '@ogame-tracker/shared/messages/MessageType';
-import type { NewAnomalyRewardMessage } from '@ogame-tracker/shared/messages/tracking/anomalies';
+import type { NewAnomalyCostMessage, NewAnomalyRewardMessage } from '@ogame-tracker/shared/messages/tracking/anomalies';
 import type { Message, MessageOgameMeta } from '@ogame-tracker/shared/messages/Message';
 import { GlobalOgameMetaData } from './global';
 import { startOfDay } from 'date-fns';
@@ -33,6 +35,8 @@ export const useAnomalyRewardStore = defineStore('anomalyReward', () => {
     const dailyResults = ref<Partial<Record<number, DailyAnomalyRewardResult>>>({});
 
     const rewards = ref<AnomalyReward[]>([]);
+    const costs = ref<AnomalyCost[]>([]);
+    const missions = ref<AnomalyMission[]>([]);
 
     const internal_firstDate = ref<number | null>(null);
 
@@ -61,38 +65,40 @@ export const useAnomalyRewardStore = defineStore('anomalyReward', () => {
 
         for (const account of accounts) {
             const db = await getPlayerDatabase(account);
-            const accountRewards = await db.getAll('anomalyRewards');
-            accountRewards.forEach(reward => addReward(reward));
+            (await db.getAll('anomalyRewards')).forEach(reward => addReward(reward));
+            (await db.getAll('anomalyCosts')).forEach(cost => addCost(cost));
+            missions.value.push(...(await db.getAll('anomalyMissions')));
         }
 
         resolveReady();
     }
 
     let addTimeout: number | undefined = undefined;
-    let pendingRewards: AnomalyReward[] = [];
+    let pending: (() => void)[] = [];
 
-    function addReward_delayed(reward: AnomalyReward) {
-        pendingRewards.push(reward);
+    function add_delayed(action: () => void) {
+        pending.push(action);
 
         clearTimeout(addTimeout);
         addTimeout = window.setTimeout(() => {
-            const add = pendingRewards;
-            pendingRewards = [];
-            add.forEach(reward => addReward(reward));
+            const actions = pending;
+            pending = [];
+            actions.forEach(a => a());
         }, 500);
+    }
+
+    function getDailyResult(date: number): DailyAnomalyRewardResult {
+        internal_firstDate.value = Math.min(internal_firstDate.value ?? Number.MAX_SAFE_INTEGER, date);
+
+        const day = startOfDay(date).getTime();
+        return (dailyResults.value[day] ??= getNewDailyResult(day));
     }
 
     function addReward(reward: AnomalyReward) {
         rewards.value.push(reward);
-        internal_firstDate.value = Math.min(internal_firstDate.value ?? Number.MAX_SAFE_INTEGER, reward.date);
 
-        const day = startOfDay(reward.date).getTime();
-        dailyResults.value[day] ??= getNewDailyResult(day);
-        const dailyResult = dailyResults.value[day];
-
+        const dailyResult = getDailyResult(reward.date);
         dailyResult.count++;
-        dailyResult.lithiumCost += reward.cost.lithium;
-        dailyResult.darkMatterCost += reward.cost.darkMatter;
         ResourceTypes.forEach(resource => (dailyResult.resources[resource] += reward.resources[resource]));
 
         for (const ship of ShipTypes) {
@@ -105,6 +111,14 @@ export const useAnomalyRewardStore = defineStore('anomalyReward', () => {
             const resourceUnits = multiplyCost(ShipByTypes[ship].cost, amount);
             ResourceTypes.forEach(resource => (dailyResult.shipResourceUnits[resource] += resourceUnits[resource]));
         }
+    }
+
+    function addCost(cost: AnomalyCost) {
+        costs.value.push(cost);
+
+        const dailyResult = getDailyResult(cost.date);
+        dailyResult.lithiumCost += cost.lithium;
+        dailyResult.darkMatterCost += cost.darkMatter;
     }
 
     function getNewDailyResult(date: number): DailyAnomalyRewardResult {
@@ -124,8 +138,17 @@ export const useAnomalyRewardStore = defineStore('anomalyReward', () => {
             return;
         }
 
-        if (msg.type == MessageType.NewAnomalyReward) {
-            addReward_delayed((msg as NewAnomalyRewardMessage).data);
+        switch (msg.type) {
+            case MessageType.NewAnomalyReward: {
+                const { data } = msg as NewAnomalyRewardMessage;
+                add_delayed(() => addReward(data));
+                break;
+            }
+            case MessageType.NewAnomalyCost: {
+                const { data } = msg as NewAnomalyCostMessage;
+                add_delayed(() => addCost(data));
+                break;
+            }
         }
     }
 
@@ -136,6 +159,8 @@ export const useAnomalyRewardStore = defineStore('anomalyReward', () => {
     async function clear(): Promise<void> {
         const db = await getPlayerDatabase(GlobalOgameMetaData);
         await db.clear('anomalyRewards');
+        await db.clear('anomalyCosts');
+        await db.clear('anomalyMissions');
     }
 
     onScopeDispose(() => clearTimeout(addTimeout));
@@ -147,6 +172,8 @@ export const useAnomalyRewardStore = defineStore('anomalyReward', () => {
         dailyResults,
         dailyResultsArray,
         rewards,
+        costs,
+        missions,
         count,
         firstDay,
         clear,

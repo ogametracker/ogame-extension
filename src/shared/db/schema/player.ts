@@ -1,3 +1,5 @@
+import { AnomalyCost } from '@ogame-tracker/shared/models/anomalies/AnomalyCost';
+import { AnomalyMission } from '@ogame-tracker/shared/models/anomalies/AnomalyMission';
 import { AnomalyReward } from '@ogame-tracker/shared/models/anomalies/AnomalyReward';
 import { CombatReport } from '@ogame-tracker/shared/models/combat-reports/CombatReport';
 import { DebrisFieldReport } from '@ogame-tracker/shared/models/debris-field-reports/DebrisFieldReport';
@@ -144,8 +146,16 @@ export interface OgameTrackerPlayerDbSchema extends DBSchema {
     };
 
     anomalyRewards: {
-        key: string;
+        key: number;
         value: AnomalyReward;
+    };
+    anomalyMissions: {
+        key: number;
+        value: AnomalyMission;
+    };
+    anomalyCosts: {
+        key: string;
+        value: AnomalyCost;
     };
 
     empire: DbEmpire;
