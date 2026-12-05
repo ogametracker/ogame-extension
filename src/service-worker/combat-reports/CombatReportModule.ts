@@ -17,6 +17,7 @@ import { getPlayerDatabase } from '@ogame-tracker/shared/db/access';
 import { settingsService } from '../main';
 import { OgameCombatReport } from '@ogame-tracker/shared/models/ogame/combats/OgameCombatReport';
 import { getLanguage } from '@ogame-tracker/shared/i18n/getLanguage';
+import { PlanetType } from '@ogame-tracker/shared/models/ogame/common/PlanetType';
 
 type CombatReportResult =
     | {
@@ -37,7 +38,7 @@ export class CombatReportModule {
 
         // check if combat report already tracked => if true, return tracked data
         const knownReport = await db.get('combatReports', combatReportData.id);
-        if (knownReport != null) {
+        if (knownReport != null && !this.#mayBeUnclassifiedAnomalyCombat(knownReport)) {
             return {
                 success: true,
                 result: {
@@ -86,7 +87,8 @@ export class CombatReportModule {
                 success: true,
                 result: {
                     report,
-                    isAlreadyTracked: false,
+                    // a reclassified report is not new, so it must not be counted twice
+                    isAlreadyTracked: knownReport != null,
                     ignored: false,
                 },
             };
@@ -102,8 +104,9 @@ export class CombatReportModule {
         const db = await getPlayerDatabase(message.ogameMeta);
 
         // check if expedition already tracked => if true, return tracked data
+        // (reports that may be misclassified anomaly combats are reported as unknown so they get tracked again)
         const knownReport = await db.get('combatReports', message.data);
-        if (knownReport != null) {
+        if (knownReport != null && !this.#mayBeUnclassifiedAnomalyCombat(knownReport)) {
             return {
                 success: true,
                 result: {
@@ -136,8 +139,9 @@ export class CombatReportModule {
         // lootFactor if player is one of the attackers = 1
         // if player a defending fleet but not the owner of the planet = 0
         // else if player lost and is owner of the planet = -1
+        // there is nothing to loot on expeditions and anomalies
         let lootFactor = 0;
-        if (!ogameCombatReport.isExpedition) {
+        if (!ogameCombatReport.isExpedition && !ogameCombatReport.isAnomaly) {
             if (ogameCombatReport.isAttacker) {
                 lootFactor = 1;
             } else if (ogameCombatReport.isDefender) {
@@ -177,10 +181,19 @@ export class CombatReportModule {
             coordinates: ogameCombatReport.coordinates,
             result,
             isExpedition: ogameCombatReport.isExpedition,
+            isAnomaly: ogameCombatReport.isAnomaly,
             loot,
             debrisField,
             lostShips,
         };
         return report;
+    }
+
+    /**
+     * Before anomalies were supported, anomaly combats were saved as combats against players on a moon.
+     * Such reports have no `isAnomaly` flag and are tracked again once to fix their classification.
+     */
+    #mayBeUnclassifiedAnomalyCombat(report: CombatReport): boolean {
+        return report.isAnomaly == null && !report.isExpedition && report.coordinates.type == PlanetType.moon;
     }
 }

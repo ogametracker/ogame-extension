@@ -97,6 +97,50 @@ export default [
                                 ],
                             },
                             {
+                                redirect: {"name":"combats/lost-ships/on-anomalies/amount"},
+                                name: "combats/lost-ships/on-anomalies",
+                                path: "on-anomalies",
+                                component: () => import("../views/combats/lost-ships/on-anomalies/Index.vue"),
+                                children: [
+                                    {
+                                        redirect: {"name":"combats/lost-ships/on-anomalies/amount/chart"},
+                                        name: "combats/lost-ships/on-anomalies/amount",
+                                        path: "amount",
+                                        component: () => import("../views/combats/lost-ships/on-anomalies/amount/Index.vue"),
+                                        children: [
+                                            {
+                                                name: "combats/lost-ships/on-anomalies/amount/chart",
+                                                path: "chart",
+                                                component: () => import("../views/combats/lost-ships/on-anomalies/amount/Chart.vue"),
+                                            },
+                                            {
+                                                name: "combats/lost-ships/on-anomalies/amount/table",
+                                                path: "table",
+                                                component: () => import("../views/combats/lost-ships/on-anomalies/amount/Table.vue"),
+                                            },
+                                        ],
+                                    },
+                                    {
+                                        redirect: {"name":"combats/lost-ships/on-anomalies/resources/chart"},
+                                        name: "combats/lost-ships/on-anomalies/resources",
+                                        path: "resources",
+                                        component: () => import("../views/combats/lost-ships/on-anomalies/resources/Index.vue"),
+                                        children: [
+                                            {
+                                                name: "combats/lost-ships/on-anomalies/resources/chart",
+                                                path: "chart",
+                                                component: () => import("../views/combats/lost-ships/on-anomalies/resources/Chart.vue"),
+                                            },
+                                            {
+                                                name: "combats/lost-ships/on-anomalies/resources/table",
+                                                path: "table",
+                                                component: () => import("../views/combats/lost-ships/on-anomalies/resources/Table.vue"),
+                                            },
+                                        ],
+                                    },
+                                ],
+                            },
+                            {
                                 redirect: {"name":"combats/lost-ships/on-expeditions/amount"},
                                 name: "combats/lost-ships/on-expeditions",
                                 path: "on-expeditions",
@@ -163,6 +207,24 @@ export default [
                                         name: "combats/overview/against-players/table",
                                         path: "table",
                                         component: () => import("../views/combats/overview/against-players/Table.vue"),
+                                    },
+                                ],
+                            },
+                            {
+                                redirect: {"name":"combats/overview/on-anomalies/chart"},
+                                name: "combats/overview/on-anomalies",
+                                path: "on-anomalies",
+                                component: () => import("../views/combats/overview/on-anomalies/Index.vue"),
+                                children: [
+                                    {
+                                        name: "combats/overview/on-anomalies/chart",
+                                        path: "chart",
+                                        component: () => import("../views/combats/overview/on-anomalies/Chart.vue"),
+                                    },
+                                    {
+                                        name: "combats/overview/on-anomalies/table",
+                                        path: "table",
+                                        component: () => import("../views/combats/overview/on-anomalies/Table.vue"),
                                     },
                                 ],
                             },

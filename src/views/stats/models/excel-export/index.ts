@@ -17,7 +17,7 @@ import { ValidLifeformTypes } from '@ogame-tracker/shared/models/ogame/lifeforms
 import { ResourceType, ResourceTypes } from '@ogame-tracker/shared/models/ogame/resources/ResourceType';
 import { ShipTypes } from '@ogame-tracker/shared/models/ogame/ships/ShipTypes';
 import * as xlsx from 'xlsx';
-import { useCombatReportStore } from '../../data/CombatReportDataModule';
+import { CombatCategories, getCombatCategory, useCombatReportStore } from '../../data/CombatReportDataModule';
 import { useDebrisFieldReportStore } from '../../data/DebrisFieldReportDataModule';
 import { useExpeditionStore } from '../../data/ExpeditionDataModule';
 import { GlobalOgameMetaData } from '../../data/global';
@@ -233,8 +233,8 @@ class ExcelExportClass {
         ];
         const data = dailyResults.map(day => [
             formatDate(day.date, 'date'),
-            ...ShipTypes.map(
-                ship => day.lostShips.againstPlayers.ships[ship] + day.lostShips.onExpeditions.ships[ship],
+            ...ShipTypes.map(ship =>
+                CombatCategories.reduce((acc, category) => acc + day.lostShips[category].ships[ship], 0),
             ),
         ]);
         const sheet = xlsx.utils.aoa_to_sheet([headers, ...data]);
@@ -269,19 +269,16 @@ class ExcelExportClass {
 
         const headers = [
             translations().extension.common.date,
-            ...CombatResultTypes.map(
-                type =>
-                    `${translations().extension.excelExport.combats.againstPlayers} (${translations().extension.combats.combatResults[type]})`,
-            ),
-            ...CombatResultTypes.map(
-                type =>
-                    `${translations().extension.excelExport.combats.onExpeditions} (${translations().extension.combats.combatResults[type]})`,
+            ...CombatCategories.flatMap(category =>
+                CombatResultTypes.map(
+                    type =>
+                        `${translations().extension.excelExport.combats[category]} (${translations().extension.combats.combatResults[type]})`,
+                ),
             ),
         ];
         const data = dailyResults.map(day => [
             formatDate(day.date, 'date'),
-            ...CombatResultTypes.map(type => day.results.againstPlayers[type]),
-            ...CombatResultTypes.map(type => day.results.onExpeditions[type]),
+            ...CombatCategories.flatMap(category => CombatResultTypes.map(type => day.results[category][type])),
         ]);
         const sheet = xlsx.utils.aoa_to_sheet([headers, ...data]);
 
@@ -320,12 +317,16 @@ class ExcelExportClass {
             combat.coordinates.galaxy,
             combat.coordinates.system,
             combat.coordinates.position,
-            combat.coordinates.type == PlanetType.moon
-                ? translations().extension.excelExport.combats.moon
-                : translations().extension.excelExport.combats.planet,
-            combat.isExpedition
-                ? translations().extension.excelExport.combats.expeditionCombat
-                : translations().extension.excelExport.combats.playerCombat,
+            combat.coordinates.type == PlanetType.anomaly
+                ? translations().extension.excelExport.combats.anomaly
+                : combat.coordinates.type == PlanetType.moon
+                  ? translations().extension.excelExport.combats.moon
+                  : translations().extension.excelExport.combats.planet,
+            {
+                againstPlayers: translations().extension.excelExport.combats.playerCombat,
+                onExpeditions: translations().extension.excelExport.combats.expeditionCombat,
+                onAnomalies: translations().extension.excelExport.combats.anomalyCombat,
+            }[getCombatCategory(combat)],
             ...ResourceTypes.map(resource => combat.loot[resource]),
             ...ShipTypes.map(ship => combat.lostShips[ship]),
             combat.debrisField.metal,
