@@ -124,6 +124,10 @@ export interface SettingsTranslations {
             button: (account: string) => string;
             confirmationText: (account: string, count: string) => string;
         };
+        deleteAnomalyRewards: {
+            button: (account: string) => string;
+            confirmationText: (account: string, count: string) => string;
+        };
         deleteAccount: {
             button: (account: string) => string;
             confirmationText: (account: string) => string;
@@ -181,6 +185,7 @@ export interface SettingsTranslations {
                     | 'expeditions'
                     | 'debris-fields'
                     | 'lifeform-discoveries'
+                    | 'anomaly-rewards'
                     | 'universe-specific-settings'
                     | 'empire.data'
                     | 'empire.planets'

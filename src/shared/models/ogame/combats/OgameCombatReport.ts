@@ -5,6 +5,8 @@ export type OgameCombatReport = {
     coordinates: Coordinates;
     isEspionageCombat: boolean;
     isExpedition: boolean;
+    isAnomaly: boolean;
+    anomalyId: number | null;
     isOwner: boolean;
     isAttacker: boolean;
     isDefender: boolean;

@@ -10,6 +10,7 @@ export const de: CombatsTranslations = {
         subHeaders: {
             againstPlayers: 'Gegen Spieler',
             onExpeditions: 'Auf Expeditionen',
+            onAnomalies: 'Auf Anomalien',
 
             amount: 'Menge',
             resources: 'Rohstoffeinheiten',

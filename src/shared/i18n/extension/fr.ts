@@ -15,6 +15,7 @@ import { fr as expeditions } from './expeditions/fr';
 import { fr as combats } from './combats/fr';
 import { fr as donate } from './donate/fr';
 import { fr as debrisFields } from './debrisFields/fr';
+import { fr as anomalies } from './anomalies/fr';
 import { fr as resourceBalance } from './resourceBalance/fr';
 import { fr as empire } from './empire/fr';
 import { fr as switchAccounts } from './switchAccounts/fr';
@@ -48,6 +49,7 @@ export const fr: RecursivePartial<ExtensionTranslations> = {
         combats,
         donate,
         debrisFields,
+        anomalies,
         resourceBalance,
         empire,
         switchAccounts,

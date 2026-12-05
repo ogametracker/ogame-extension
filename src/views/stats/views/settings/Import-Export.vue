@@ -159,6 +159,9 @@ async function getExportData(): Promise<V2Export> {
                 'expeditions',
                 'debrisFieldReports',
                 'lifeformDiscoveries',
+                'anomalyRewards',
+                'anomalyMissions',
+                'anomalyCosts',
                 'universeSpecificSettings',
                 'empire',
             ],
@@ -169,6 +172,9 @@ async function getExportData(): Promise<V2Export> {
         const expeditions = await tx.objectStore('expeditions').getAll();
         const debrisFieldReports = await tx.objectStore('debrisFieldReports').getAll();
         const lifeformDiscoveries = await tx.objectStore('lifeformDiscoveries').getAll();
+        const anomalyRewards = await tx.objectStore('anomalyRewards').getAll();
+        const anomalyMissions = await tx.objectStore('anomalyMissions').getAll();
+        const anomalyCosts = await tx.objectStore('anomalyCosts').getAll();
         const universeSpecificSettings = await tx.objectStore('universeSpecificSettings').get(0);
         const empire = await getExportEmpire(tx);
         await tx.done;
@@ -188,6 +194,9 @@ async function getExportData(): Promise<V2Export> {
             expeditions,
             debrisFieldReports,
             lifeformDiscoveries,
+            anomalyRewards,
+            anomalyMissions,
+            anomalyCosts,
             universeSpecificSettings,
             empire,
         });
@@ -326,6 +335,9 @@ async function getExportEmpire(
             | 'expeditions'
             | 'debrisFieldReports'
             | 'lifeformDiscoveries'
+            | 'anomalyRewards'
+            | 'anomalyMissions'
+            | 'anomalyCosts'
             | 'universeSpecificSettings'
             | 'empire'
         )[],
@@ -534,6 +546,7 @@ function onImportProgress_v2(progress: ImportCallbackInfo): void {
                 case 'expeditions':
                 case 'debris-fields':
                 case 'lifeform-discoveries':
+                case 'anomaly-rewards':
                     if (
                         progress.step.currentIndex % stepSize != 0
                         && progress.step.currentIndex + 1 != progress.step.total

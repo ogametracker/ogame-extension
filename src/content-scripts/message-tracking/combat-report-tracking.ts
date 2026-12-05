@@ -357,14 +357,22 @@ function parseCombatReportData(element: Element): OgameCombatReport {
         .filter((f: any) => f.side == 'attacker')
         .every((f: any) => f.combatTechnologies.every((t: any) => t.technologyId == ShipType.espionageProbe));
 
+    const isAnomaly = rawDefenderInfo.type == 'anomaly';
+
     return {
         winner: rawResult.winner,
         isOwner: rawDefenderInfo.owner?.id == playerId,
         coordinates: {
             ...rawDefenderInfo.coordinates,
-            type: rawDefenderInfo.type == 'planet' ? PlanetType.planet : PlanetType.moon,
+            type: isAnomaly
+                ? PlanetType.anomaly
+                : rawDefenderInfo.type == 'planet'
+                  ? PlanetType.planet
+                  : PlanetType.moon,
         },
         isExpedition: rawDefenderInfo.coordinates.position == 16,
+        isAnomaly,
+        anomalyId: isAnomaly ? (rawDefenderInfo.id ?? null) : null,
 
         isEspionageCombat,
 

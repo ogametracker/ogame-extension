@@ -15,6 +15,7 @@ import { pt_pt as expeditions } from './expeditions/pt_pt';
 import { pt_pt as combats } from './combats/pt_pt';
 import { pt_pt as donate } from './donate/pt_pt';
 import { pt_pt as debrisFields } from './debrisFields/pt_pt';
+import { pt_pt as anomalies } from './anomalies/pt_pt';
 import { pt_pt as resourceBalance } from './resourceBalance/pt_pt';
 import { pt_pt as empire } from './empire/pt_pt';
 import { pt_pt as switchAccounts } from './switchAccounts/pt_pt';
@@ -48,6 +49,7 @@ export const pt_pt: RecursivePartial<ExtensionTranslations> = {
         combats,
         donate,
         debrisFields,
+        anomalies,
         resourceBalance,
         empire,
         switchAccounts,

@@ -190,6 +190,10 @@ export function getDefaultSettings(language: LanguageKey): Settings {
         debrisFields: {
             separateExpeditionDebrisFields: false,
         },
+        anomalies: {
+            // lithium can be produced from metal at a rate of 3:1 in the anomaly scanner
+            lithiumMetalValue: 3,
+        },
     };
 
     return defaultSettings;

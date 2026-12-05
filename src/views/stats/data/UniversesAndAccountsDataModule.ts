@@ -13,6 +13,7 @@ import {
 import type { DbAccount, DbLinkedAccount, DbServer } from '@ogame-tracker/shared/db/schema/global';
 import { GlobalOgameMetaData, statsViewUuid } from './global';
 import { useCombatReportStore } from './CombatReportDataModule';
+import { useAnomalyRewardStore } from './AnomalyRewardDataModule';
 import { deleteDB } from 'idb';
 import type { StoreNames } from 'idb';
 import { sendMessage } from '@ogame-tracker/shared/communication/sendMessage';
@@ -99,6 +100,7 @@ export const useUniversesAndAccountsStore = defineStore('universesAndAccounts', 
         await useCombatReportStore().clear();
         await useExpeditionStore().clear();
         await useDebrisFieldReportStore().clear();
+        await useAnomalyRewardStore().clear();
 
         await useEmpireStore().clear();
 

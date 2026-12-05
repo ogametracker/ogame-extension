@@ -17,6 +17,15 @@ export const en: NotificationTranslations = {
                 ? `${value} new debris field report has been tracked.`
                 : `${value} new debris field reports have been tracked.`,
     },
+    anomalyRewardTracking: {
+        title: (value: string) =>
+            value == '1' ? `${value} new anomaly reward tracked` : `${value} new anomaly rewards tracked`,
+        message: (value: string) =>
+            value == '1'
+                ? `${value} new anomaly reward has been tracked.`
+                : `${value} new anomaly rewards have been tracked.`,
+        ships: 'Ships',
+    },
     expeditionTracking: {
         fleetLost: {
             title: (value: string) => (value == '1' ? `${value} lost fleet` : `${value} lost fleet`),
