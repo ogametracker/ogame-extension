@@ -179,6 +179,7 @@ export class CombatReportModule {
             result,
             isExpedition: ogameCombatReport.isExpedition,
             isAnomaly: ogameCombatReport.isAnomaly,
+            anomalyId: ogameCombatReport.anomalyId ?? undefined,
             loot,
             debrisField,
             lostShips,

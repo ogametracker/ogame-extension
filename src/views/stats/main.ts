@@ -3,6 +3,7 @@ import { createApp } from 'vue';
 import { addIconFonts } from '@ogame-tracker/view-shared/addIconFonts';
 import '@ogame-tracker/view-shared/styles/index.scss';
 import App from './App.vue';
+import { useAnomalyRewardStore } from './data/AnomalyRewardDataModule';
 import { useCombatReportStore } from './data/CombatReportDataModule';
 import { useDebrisFieldReportStore } from './data/DebrisFieldReportDataModule';
 import { useEmpireStore } from './data/EmpireDataModule';
@@ -33,6 +34,7 @@ async function init() {
     useDebrisFieldReportStore(pinia);
     useExpeditionStore(pinia);
     useLifeformDiscoveryStore(pinia);
+    useAnomalyRewardStore(pinia);
     useEmpireStore(pinia);
 
     await settings.ready;

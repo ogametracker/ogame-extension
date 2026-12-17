@@ -12,6 +12,7 @@ import type { Tab } from '@stats/components/common/TabView.vue';
 import { useExpeditionStore } from '../../data/ExpeditionDataModule';
 import { useCombatReportStore } from '../../data/CombatReportDataModule';
 import { useDebrisFieldReportStore } from '../../data/DebrisFieldReportDataModule';
+import { useAnomalyRewardStore } from '../../data/AnomalyRewardDataModule';
 
 const combatReportStore = useCombatReportStore();
 
@@ -38,6 +39,7 @@ onMounted(async () => {
     await combatReportStore.ready;
     await expeditionStore.ready;
     await debrisFieldReportStore.ready;
+    await useAnomalyRewardStore().ready;
     loading.value = false;
 });
 </script>

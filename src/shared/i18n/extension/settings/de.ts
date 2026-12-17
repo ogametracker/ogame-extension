@@ -131,6 +131,12 @@ export const de: SettingsTranslations = {
             confirmationText: (account: string, count: string) =>
                 `Nach dem Bestätigen dieser Aktion werden alle ${count} getrackten TF-Abbauberichte des aktuell gewählten Accounts (${account}) gelöscht.`,
         },
+        deleteAnomalyRewards: {
+            button: (account: string) =>
+                `Alle getrackten Anomalie-Belohnungen des aktuell gewählten Accounts (${account}) entfernen`,
+            confirmationText: (account: string, count: string) =>
+                `Nach dem Bestätigen dieser Aktion werden alle ${count} getrackten Anomalie-Belohnungen des aktuell gewählten Accounts (${account}) gelöscht.`,
+        },
         deleteAccount: {
             button: (account: string) => `Alle Daten des aktuell gewählten Accounts (${account}) entfernen`,
             confirmationText: (account: string) =>
@@ -199,6 +205,7 @@ export const de: SettingsTranslations = {
                     | 'expeditions'
                     | 'debris-fields'
                     | 'lifeform-discoveries'
+                    | 'anomaly-rewards'
                     | 'universe-specific-settings'
                     | 'empire.data'
                     | 'empire.planets'
@@ -227,6 +234,10 @@ export const de: SettingsTranslations = {
 
                 if (type == 'lifeform-discoveries') {
                     return `${baseMessage} (${accountProgress}, LF-Mission ${stepIndex + 1}/${stepTotal})`;
+                }
+
+                if (type == 'anomaly-rewards') {
+                    return `${baseMessage} (${accountProgress}, Anomalie-Belohnung ${stepIndex + 1}/${stepTotal})`;
                 }
 
                 if (type == 'empire.data') {

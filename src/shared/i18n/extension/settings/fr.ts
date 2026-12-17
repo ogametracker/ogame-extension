@@ -205,6 +205,7 @@ export const fr: RecursivePartial<SettingsTranslations> = {
                     | 'expeditions'
                     | 'debris-fields'
                     | 'lifeform-discoveries'
+                    | 'anomaly-rewards'
                     | 'universe-specific-settings'
                     | 'empire.data'
                     | 'empire.planets'
@@ -233,6 +234,10 @@ export const fr: RecursivePartial<SettingsTranslations> = {
 
                 if (type == 'lifeform-discoveries') {
                     return `${baseMessage} (${accountProgress}, mission de découverte ${stepIndex + 1}/${stepTotal})`;
+                }
+
+                if (type == 'anomaly-rewards') {
+                    return `${baseMessage} (${accountProgress}, récompense d'anomalie ${stepIndex + 1}/${stepTotal})`;
                 }
 
                 if (type == 'empire.data') {

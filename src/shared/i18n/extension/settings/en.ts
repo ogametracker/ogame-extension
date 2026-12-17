@@ -130,6 +130,12 @@ export const en: SettingsTranslations = {
             confirmationText: (account: string, count: string) =>
                 `If you confirm, all ${count} tracked debris field harvest reports will be deleted for the currently selected account (${account}).`,
         },
+        deleteAnomalyRewards: {
+            button: (account: string) =>
+                `Delete all tracked anomaly rewards for the currently selected account (${account})`,
+            confirmationText: (account: string, count: string) =>
+                `If you confirm, all ${count} tracked anomaly rewards will be deleted for the currently selected account (${account}).`,
+        },
         deleteAccount: {
             button: (account: string) => `Delete all data of the currently selected account (${account})`,
             confirmationText: (account: string) =>
@@ -198,6 +204,7 @@ export const en: SettingsTranslations = {
                     | 'expeditions'
                     | 'debris-fields'
                     | 'lifeform-discoveries'
+                    | 'anomaly-rewards'
                     | 'universe-specific-settings'
                     | 'empire.data'
                     | 'empire.planets'
@@ -226,6 +233,10 @@ export const en: SettingsTranslations = {
 
                 if (type == 'lifeform-discoveries') {
                     return `${baseMessage} (${accountProgress}, lifeform mission ${stepIndex + 1}/${stepTotal})`;
+                }
+
+                if (type == 'anomaly-rewards') {
+                    return `${baseMessage} (${accountProgress}, anomaly reward ${stepIndex + 1}/${stepTotal})`;
                 }
 
                 if (type == 'empire.data') {

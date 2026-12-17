@@ -21,6 +21,13 @@
                     "
                 />
             </button>
+
+            <button class="delete-button" @click="clearAnomalyRewards()">
+                <span class="mdi mdi-orbit" />
+                <span
+                    v-text="translations().extension.settings.dangerZone.deleteAnomalyRewards.button(accountAndServer)"
+                />
+            </button>
         </div>
         <hr />
 
@@ -53,6 +60,7 @@ import { computed, onMounted, ref } from 'vue';
 import { translations, formatNumber } from '@stats/i18n';
 import { useCombatReportStore } from '../../data/CombatReportDataModule';
 import { useDebrisFieldReportStore } from '../../data/DebrisFieldReportDataModule';
+import { useAnomalyRewardStore } from '../../data/AnomalyRewardDataModule';
 import { useExpeditionStore } from '../../data/ExpeditionDataModule';
 import { useUniverseHistoryStore } from '../../data/UniverseHistoryDataModule';
 import { useUniversesAndAccountsStore } from '../../data/UniversesAndAccountsDataModule';
@@ -62,6 +70,8 @@ const expeditionStore = useExpeditionStore();
 const combatReportStore = useCombatReportStore();
 
 const debrisFieldReportStore = useDebrisFieldReportStore();
+
+const anomalyRewardStore = useAnomalyRewardStore();
 
 const universesAndAccountsStore = useUniversesAndAccountsStore();
 
@@ -136,6 +146,25 @@ async function clearDebrisFieldReports() {
     }
 }
 
+async function clearAnomalyRewards() {
+    const confirmed = window.confirm(
+        translations().extension.settings.dangerZone.deleteAnomalyRewards.confirmationText(
+            accountAndServer.value,
+            formatNumber(anomalyRewardStore.count),
+        )
+            + '\n\n'
+            + translations().extension.settings.dangerZone.doYouWantToContinue,
+    );
+
+    if (confirmed) {
+        isDeleting.value = true;
+        await anomalyRewardStore.clear();
+
+        window.location.hash = '';
+        window.location.reload();
+    }
+}
+
 async function deleteAccount() {
     const confirmed = window.confirm(
         translations().extension.settings.dangerZone.deleteAccount.confirmationText(accountAndServer.value)
@@ -195,6 +224,7 @@ onMounted(async () => {
     await expeditionStore.ready;
     await combatReportStore.ready;
     await debrisFieldReportStore.ready;
+    await anomalyRewardStore.ready;
 
     await universesAndAccountsStore.ready;
 });

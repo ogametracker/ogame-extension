@@ -15,6 +15,7 @@ import { trackLifeformBuildingsPage } from './trackLifeformBuildings';
 import { trackLifeformResearchPage } from './trackLifeformResearchPage';
 import { trackLifeformSettingsPage } from './trackLifeformSettingsPage';
 import { trackLifeformBonusesPage } from './trackLifeformBonusesPage';
+import { trackOrionPage } from './trackOrionPage';
 
 interface PageTracker {
     condition: (queryParams: Record<string, string>) => boolean;
@@ -94,6 +95,10 @@ const pageTrackers: PageTracker[] = [
     {
         action: () => trackEmpirePage(),
         condition: query => query.page?.toLowerCase() == 'standalone' && query.component?.toLowerCase() == 'empire',
+    },
+    {
+        action: () => trackOrionPage(),
+        condition: query => query.page?.toLowerCase() == 'ingame' && query.component?.toLowerCase() == 'orion',
     },
 ];
 export const observerCallbacks: ObserverCallback[] = [];

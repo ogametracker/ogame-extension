@@ -17,6 +17,15 @@ export const de: NotificationTranslations = {
                 ? `Es wurde ${value} neuer TF-Abbaubericht getrackt.`
                 : `Es wurden ${value} neue TF-Abbauberichte getrackt.`,
     },
+    anomalyRewardTracking: {
+        title: (value: string) =>
+            value == '1' ? `${value} neue Anomalie-Belohnung getrackt` : `${value} neue Anomalie-Belohnungen getrackt`,
+        message: (value: string) =>
+            value == '1'
+                ? `Es wurde ${value} neue Anomalie-Belohnung getrackt.`
+                : `Es wurden ${value} neue Anomalie-Belohnungen getrackt.`,
+        ships: 'Schiffe',
+    },
     expeditionTracking: {
         fleetLost: {
             title: (value: string) => (value == '1' ? `${value} Flottenverlust` : `${value} Flottenverluste`),

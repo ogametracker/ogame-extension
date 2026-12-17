@@ -1,7 +1,12 @@
 import { Message } from '../Message';
 import { MessageType } from '../MessageType';
 
-export type MessageTrackingErrorType = 'expedition' | 'combat-report' | 'debris-field-report' | 'lifeform-discovery';
+export type MessageTrackingErrorType =
+    | 'expedition'
+    | 'combat-report'
+    | 'debris-field-report'
+    | 'lifeform-discovery'
+    | 'anomaly-reward';
 export type WillNotBeTrackedMessage = Message<
     MessageType.WillNotBeTracked,
     {

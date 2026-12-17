@@ -27,4 +27,7 @@ export interface CombatReport {
 
     /** `undefined` for reports tracked before anomalies were supported */
     isAnomaly?: boolean;
+
+    /** id of the anomaly space object, equals `AnomalyReward.anomalyId` */
+    anomalyId?: number;
 }

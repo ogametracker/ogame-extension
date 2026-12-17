@@ -54,6 +54,8 @@ import { useDebrisFieldReportStore } from '../../data/DebrisFieldReportDataModul
 import type { DailyDebrisFieldReportResult } from '../../data/DebrisFieldReportDataModule';
 import { useExpeditionStore } from '../../data/ExpeditionDataModule';
 import type { DailyExpeditionResult } from '../../data/ExpeditionDataModule';
+import { useAnomalyRewardStore } from '../../data/AnomalyRewardDataModule';
+import type { DailyAnomalyRewardResult } from '../../data/AnomalyRewardDataModule';
 import { useSettingsStore } from '../../data/SettingsDataModule';
 import DateRangeSettings from '@stats/components/settings/DateRangeSettings.vue';
 import DetailedResourceBalanceSettings from '@stats/components/settings/resource-balance/DetailedResourceBalanceSettings.vue';
@@ -67,9 +69,9 @@ import IncludeShipsLostInCombatsInResourceBalance from '@stats/components/settin
 import IncludeLostLootResourcesInResourceBalance from '@stats/components/settings/resource-balance/IncludeLostLootResourcesInResourceBalance.vue';
 import { getMsuOrDsu } from '../../models/settings/getMsuOrDsu';
 
-type EventType = 'expedition' | 'combat-report' | 'debris-field-report';
+type EventType = 'expedition' | 'combat-report' | 'debris-field-report' | 'anomaly-reward';
 
-const EventTypes: EventType[] = ['expedition', 'combat-report', 'debris-field-report'];
+const EventTypes: EventType[] = ['expedition', 'combat-report', 'debris-field-report', 'anomaly-reward'];
 
 interface DailyEvents {
     date: number;
@@ -77,6 +79,7 @@ interface DailyEvents {
     expeditions?: DailyExpeditionResult;
     combats?: DailyCombatReportResult;
     debrisFields?: DailyDebrisFieldReportResult;
+    anomalyRewards?: DailyAnomalyRewardResult;
 }
 
 const settingsStore = useSettingsStore();
@@ -86,6 +89,8 @@ const combatReportStore = useCombatReportStore();
 const debrisFieldReportStore = useDebrisFieldReportStore();
 
 const expeditionStore = useExpeditionStore();
+
+const anomalyRewardStore = useAnomalyRewardStore();
 
 const showSettings = ref(false);
 
@@ -133,7 +138,12 @@ const resourceTypes = computed<Record<string, ResourceType>>(() => {
 });
 
 const events = computed<DailyEvents[]>(() => {
-    const minDay = Math.min(combatReportStore.firstDay, debrisFieldReportStore.firstDay, expeditionStore.firstDay);
+    const minDay = Math.min(
+        combatReportStore.firstDay,
+        debrisFieldReportStore.firstDay,
+        expeditionStore.firstDay,
+        anomalyRewardStore.firstDay,
+    );
     const dayCount = differenceInDays(startOfDay(Date.now()), minDay);
     const days = Array.from({ length: dayCount + 1 }).map((_, add) => addDays(minDay, add).getTime());
 
@@ -143,8 +153,9 @@ const events = computed<DailyEvents[]>(() => {
             expeditions: expeditionStore.dailyResults[day],
             combats: combatReportStore.dailyResults[day],
             debrisFields: debrisFieldReportStore.dailyResults[day],
+            anomalyRewards: anomalyRewardStore.dailyResults[day],
         }))
-        .filter(ev => (ev.expeditions ?? ev.combats ?? ev.debrisFields) != null);
+        .filter(ev => (ev.expeditions ?? ev.combats ?? ev.debrisFields ?? ev.anomalyRewards) != null);
 });
 
 const settings = computed(() => settingsStore.settings.resourceBalance);
@@ -159,9 +170,9 @@ const resourceIconSize = computed(() => {
 const items = computed<RangedStatsTableItem<DailyEvents>[]>(() => {
     if (settings.value.showDetailedBreakdown) {
         const types: Record<ResourceType, (EventType | null)[]> = {
-            [ResourceType.metal]: ['expedition', 'combat-report', 'debris-field-report', null],
-            [ResourceType.crystal]: ['expedition', 'combat-report', 'debris-field-report', null],
-            [ResourceType.deuterium]: ['expedition', 'combat-report', 'debris-field-report', null],
+            [ResourceType.metal]: [...EventTypes, null],
+            [ResourceType.crystal]: [...EventTypes, null],
+            [ResourceType.deuterium]: [...EventTypes, null],
         };
 
         return ResourceTypes.map<RangedStatsTableItem<DailyEvents>>(resource => ({
@@ -193,6 +204,8 @@ function getResources(nextEvents: DailyEvents[], eventType: EventType | null, re
                 return acc + getResource({ date: event.date, combats: event.combats }, resource);
             case 'debris-field-report':
                 return acc + getResource({ date: event.date, debrisFields: event.debrisFields }, resource);
+            case 'anomaly-reward':
+                return acc + getResource({ date: event.date, anomalyRewards: event.anomalyRewards }, resource);
             case null:
                 return acc + getResource(event, resource);
         }
@@ -204,7 +217,17 @@ function getResource(dayEvents: DailyEvents, resource: ResourceType): number {
         getExpeditionResourceAmount(dayEvents.expeditions, resource)
         + getCombatResourceAmount(dayEvents.combats, resource)
         + getDebrisFieldResourceAmount(dayEvents.debrisFields, resource)
+        + getAnomalyRewardResourceAmount(dayEvents.anomalyRewards, resource)
     );
+}
+
+function getAnomalyRewardResourceAmount(rewards: DailyAnomalyRewardResult | undefined, resource: ResourceType): number {
+    if (rewards == null) {
+        return 0;
+    }
+
+    // rewarded ships are treated like ships found on expeditions
+    return rewards.resources[resource] + rewards.shipResourceUnits[resource] * includeFoundShipsFactor.value[resource];
 }
 
 function getExpeditionResourceAmount(expeditions: DailyExpeditionResult | undefined, resource: ResourceType): number {

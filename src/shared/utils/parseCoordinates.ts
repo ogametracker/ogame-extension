@@ -2,7 +2,8 @@ import { Coordinates } from '../models/ogame/common/Coordinates';
 import { PlanetType } from '../models/ogame/common/PlanetType';
 import { parseIntSafe } from './parseNumbers';
 
-const coordsRegex = /^\[?(?<galaxy>\d+):(?<system>\d+):(?<position>\d+)\]?$/;
+// coordinates may be part of a longer text, e.g. 'Anomaly name [1:2:3]'
+const coordsRegex = /(?<galaxy>\d+):(?<system>\d+):(?<position>\d+)/;
 
 export function parseCoordinates(coords: string, type = PlanetType.planet): Coordinates {
     const match = coords.match(coordsRegex);

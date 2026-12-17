@@ -15,6 +15,7 @@ export const cssClasses = {
         lifeformDiscovery: `${cssBase}-msg--lifeform-discovery`,
         debrisFieldReport: `${cssBase}-msg--debris-field-report`,
         combatReport: `${cssBase}-msg--combat-report`,
+        anomalyReward: `${cssBase}-msg--anomaly-reward`,
 
         customMessageContent: `${cssBase}-msg__content`,
     },
