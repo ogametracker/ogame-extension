@@ -136,8 +136,9 @@ export class CombatReportModule {
         // lootFactor if player is one of the attackers = 1
         // if player a defending fleet but not the owner of the planet = 0
         // else if player lost and is owner of the planet = -1
+        // there is nothing to loot on expeditions and anomalies
         let lootFactor = 0;
-        if (!ogameCombatReport.isExpedition) {
+        if (!ogameCombatReport.isExpedition && !ogameCombatReport.isAnomaly) {
             if (ogameCombatReport.isAttacker) {
                 lootFactor = 1;
             } else if (ogameCombatReport.isDefender) {
@@ -177,6 +178,7 @@ export class CombatReportModule {
             coordinates: ogameCombatReport.coordinates,
             result,
             isExpedition: ogameCombatReport.isExpedition,
+            isAnomaly: ogameCombatReport.isAnomaly,
             loot,
             debrisField,
             lostShips,

@@ -79,13 +79,16 @@ export const pt_pt: RecursivePartial<ExcelExportTranslations> = {
         debrisField: 'Campo de Destroços',
         moon: 'Lua',
         planet: 'Planeta',
+        anomaly: 'Anomalia',
         expeditionCombat: 'Combate de Expedição',
         playerCombat: 'Combate de Jogador',
+        anomalyCombat: 'Combate de Anomalia',
         pirates: 'Piratas',
         aliens: 'Aliens',
 
         againstPlayers: 'Contra jogadores',
         onExpeditions: 'Em expedições',
+        onAnomalies: 'Em anomalias',
     },
     debrisFields: {
         prefix: 'DF',

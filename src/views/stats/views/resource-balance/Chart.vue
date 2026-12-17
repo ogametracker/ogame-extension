@@ -54,7 +54,7 @@ import StatsChart from '@stats/components/stats/StatsChart.vue';
 import type { StatsChartDataset } from '@stats/components/stats/StatsChart.vue';
 import { ResourceType, ResourceTypes } from '@ogame-tracker/shared/models/ogame/resources/ResourceType';
 import type { ScollableChartFooterDataset } from '@stats/components/common/scrollable-chart/ScrollableChart.vue';
-import { useCombatReportStore } from '@stats/data/CombatReportDataModule';
+import { CombatCategories, useCombatReportStore } from '@stats/data/CombatReportDataModule';
 import type { DailyCombatReportResult } from '@stats/data/CombatReportDataModule';
 import min from 'date-fns/min/index';
 import { useExpeditionStore } from '../../data/ExpeditionDataModule';
@@ -227,8 +227,7 @@ function getCombatResourceAmount(dailyReports: DailyCombatReportResult | undefin
 
     const localIncludeLostShipsFactor = includeLostShipsFactor.value[resource];
     const lostShipResourceUnits =
-        (dailyReports.lostShips.onExpeditions.resourceUnits[resource]
-            + dailyReports.lostShips.againstPlayers.resourceUnits[resource])
+        CombatCategories.reduce((acc, category) => acc + dailyReports.lostShips[category].resourceUnits[resource], 0)
         * localIncludeLostShipsFactor;
 
     const total = lootResources - lostShipResourceUnits;

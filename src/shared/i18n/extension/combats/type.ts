@@ -9,6 +9,7 @@ export interface CombatsTranslations {
         subHeaders: {
             againstPlayers: string;
             onExpeditions: string;
+            onAnomalies: string;
 
             amount: string;
             resources: string;

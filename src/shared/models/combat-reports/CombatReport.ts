@@ -24,4 +24,7 @@ export interface CombatReport {
     };
 
     isExpedition: boolean;
+
+    /** `undefined` for reports tracked before anomalies were supported */
+    isAnomaly?: boolean;
 }

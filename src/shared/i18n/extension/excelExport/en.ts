@@ -78,13 +78,16 @@ export const en: ExcelExportTranslations = {
         debrisField: 'Debris Field',
         moon: 'Moon',
         planet: 'Planet',
+        anomaly: 'Anomaly',
         expeditionCombat: 'Expedition Combat',
         playerCombat: 'Player Combat',
+        anomalyCombat: 'Anomaly Combat',
         pirates: 'Pirates',
         aliens: 'Aliens',
 
         againstPlayers: 'Against Players',
         onExpeditions: 'On Expeditions',
+        onAnomalies: 'On Anomalies',
     },
     debrisFields: {
         prefix: 'DF',
