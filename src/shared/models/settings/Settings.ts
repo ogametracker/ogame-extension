@@ -60,6 +60,11 @@ export interface Settings {
 
     defaultRoutes: Record<string, string | undefined>;
 
+    anomalies: {
+        /** toolbars, colors, values and free lithium in the anomaly scanner of the game */
+        showDisplayAids: boolean;
+    };
+
     universeHistory: {
         enabled: boolean;
         trackHistory: boolean;

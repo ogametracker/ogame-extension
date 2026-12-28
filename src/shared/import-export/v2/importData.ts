@@ -121,6 +121,7 @@ export async function importData(data: V2Export, progressCallback?: (info: Impor
                 'debrisFieldReports',
                 'expeditions',
                 'lifeformDiscoveries',
+                'anomalyEvents',
                 'empire',
                 'universeSpecificSettings',
             ],
@@ -196,6 +197,10 @@ export async function importData(data: V2Export, progressCallback?: (info: Impor
             await lifeformDiscoveryStore.put(discovery);
         }
 
+        for (const anomalyEvent of account.anomalyEvents ?? []) {
+            await tx.objectStore('anomalyEvents').put(anomalyEvent);
+        }
+
         if (account.universeSpecificSettings != null) {
             progressCallback?.({
                 type: 'importing-account',
@@ -226,6 +231,9 @@ export async function importData(data: V2Export, progressCallback?: (info: Impor
         }
         if (account.empire.planetOrder != null) {
             await empireStore.put(account.empire.planetOrder, 'planetOrder');
+        }
+        if (account.empire.anomalyBuildings != null) {
+            await empireStore.put(account.empire.anomalyBuildings, 'anomalyBuildings');
         }
         if (account.empire.officers != null) {
             await empireStore.put(account.empire.officers, 'officers');

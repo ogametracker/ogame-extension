@@ -71,4 +71,11 @@ export enum MessageType {
     TrackLifeformDiscovery = 'lifeforms/track-discovery',
     LifeformDiscovery = 'lifeforms/discovery',
     NewLifeformDiscovery = 'lifeforms/new-discovery',
+
+    // anomalies
+    TrackAnomalyEvent = 'anomalies/track-event',
+    NewAnomalyEvent = 'anomalies/new-event',
+    UpdateAnomalyBuildings = 'anomalies/update-buildings',
+    TrackAnomalyRewardMessages = 'anomalies/track-reward-messages',
+    AnomalyRewardMessagesResult = 'anomalies/reward-messages-result',
 }

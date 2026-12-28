@@ -130,6 +130,12 @@ export const en: SettingsTranslations = {
             confirmationText: (account: string, count: string) =>
                 `If you confirm, all ${count} tracked debris field harvest reports will be deleted for the currently selected account (${account}).`,
         },
+        deleteAnomalies: {
+            button: (account: string) =>
+                `Delete all tracked Orion data (rewards and scans) for the currently selected account (${account})`,
+            confirmationText: (account: string, count: string) =>
+                `If you confirm, all ${count} tracked Orion entries will be deleted for the currently selected account (${account}).`,
+        },
         deleteAccount: {
             button: (account: string) => `Delete all data of the currently selected account (${account})`,
             confirmationText: (account: string) =>

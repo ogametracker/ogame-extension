@@ -38,6 +38,7 @@ import { parseIntSafe } from '@ogame-tracker/shared/utils/parseNumbers';
 import { _logError, _logWarning } from '@ogame-tracker/shared/utils/_log';
 import { _throw } from '@ogame-tracker/shared/utils/_throw';
 import { observerCallbacks } from './main';
+import { trackAnomalyBuildings } from './trackAnomalyBuildings';
 
 interface OgameEmpireData {
     groups: any;
@@ -111,6 +112,10 @@ export function trackEmpirePage() {
             });
 
             trackResearchLevels(ogameEmpireData);
+            trackAnomalyBuildings(
+                ogameEmpireData.planets.filter(planet => planet.type != OgameMoonType),
+                ogameMeta,
+            );
         },
     });
 }

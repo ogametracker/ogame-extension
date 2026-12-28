@@ -131,6 +131,12 @@ export const de: SettingsTranslations = {
             confirmationText: (account: string, count: string) =>
                 `Nach dem Bestätigen dieser Aktion werden alle ${count} getrackten TF-Abbauberichte des aktuell gewählten Accounts (${account}) gelöscht.`,
         },
+        deleteAnomalies: {
+            button: (account: string) =>
+                `Alle getrackten Orion-Daten (Belohnungen und Scans) des aktuell gewählten Accounts (${account}) entfernen`,
+            confirmationText: (account: string, count: string) =>
+                `Nach dem Bestätigen dieser Aktion werden alle ${count} getrackten Orion-Einträge des aktuell gewählten Accounts (${account}) gelöscht.`,
+        },
         deleteAccount: {
             button: (account: string) => `Alle Daten des aktuell gewählten Accounts (${account}) entfernen`,
             confirmationText: (account: string) =>

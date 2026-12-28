@@ -124,6 +124,10 @@ export interface SettingsTranslations {
             button: (account: string) => string;
             confirmationText: (account: string, count: string) => string;
         };
+        deleteAnomalies: {
+            button: (account: string) => string;
+            confirmationText: (account: string, count: string) => string;
+        };
         deleteAccount: {
             button: (account: string) => string;
             confirmationText: (account: string) => string;

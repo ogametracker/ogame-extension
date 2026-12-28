@@ -22,6 +22,7 @@ import { en as about } from './about/en';
 import { en as universeHistory } from './universeHistory/en';
 import { en as notifications } from './notifications/en';
 import { en as tools } from './tools/en';
+import { en as orion } from './orion/en';
 
 import { en as excelExport } from './excelExport/en';
 import { en as playerClasses } from './playerClasses/en';
@@ -54,6 +55,7 @@ export const en: ExtensionTranslations = {
         universeHistory,
         notifications,
         tools,
+        orion,
 
         excelExport,
         playerClasses,

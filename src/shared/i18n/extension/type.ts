@@ -15,6 +15,7 @@ import { EmpireTranslations } from './empire/type';
 import { ExcelExportTranslations } from './excelExport/type';
 import { ExpeditionsTranslations } from './expeditions/type';
 import { NotificationTranslations } from './notifications/type';
+import { OrionTranslations } from './orion/type';
 import { ResourceBalanceTranslations } from './resourceBalance/type';
 import { ResourceTranslations } from './resources/type';
 import { SettingsTranslations } from './settings/type';
@@ -52,6 +53,7 @@ export interface ExtensionTranslations {
         universeHistory: UniverseHistoryTranslations;
         notifications: NotificationTranslations;
         tools: ToolsTranslations;
+        orion: OrionTranslations;
 
         excelExport: ExcelExportTranslations;
         playerClasses: PlayerClassTranslations;

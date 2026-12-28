@@ -92,6 +92,9 @@ export function getDefaultSettings(language: LanguageKey): Settings {
         },
         extensionLanguage: language,
         defaultRoutes: {},
+        anomalies: {
+            showDisplayAids: true,
+        },
         colors: {
             combatResults: {
                 [CombatResultType.won]: '#00c23a',
