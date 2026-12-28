@@ -30,6 +30,7 @@ const missionNames: MissionNames[] = [
     { en: 'Special Merchant', de: 'Spezial-Händler' },
     { en: 'Chaos Mission', de: 'Chaos-Mission' },
     { en: 'Alien Flagship', de: 'Alien-Flaggschiff' },
+    { en: 'Alien Mothership', de: 'Alien-Mutterschiff' },
 ];
 
 /** mission names are tracked in the language of the game, unknown names or languages are not translated */
