@@ -45,6 +45,7 @@
 </template>
 
 <script setup lang="ts">
+import type { AnomalyBuildings } from '@ogame-tracker/shared/models/anomalies/AnomalyBuildings';
 import Checkbox from '@stats/components/common/Checkbox.vue';
 import LoadingSpinner from '@stats/components/common/LoadingSpinner.vue';
 import { ref, useTemplateRef } from 'vue';
@@ -159,6 +160,7 @@ async function getExportData(): Promise<V2Export> {
                 'expeditions',
                 'debrisFieldReports',
                 'lifeformDiscoveries',
+                'anomalyEvents',
                 'universeSpecificSettings',
                 'empire',
             ],
@@ -169,6 +171,7 @@ async function getExportData(): Promise<V2Export> {
         const expeditions = await tx.objectStore('expeditions').getAll();
         const debrisFieldReports = await tx.objectStore('debrisFieldReports').getAll();
         const lifeformDiscoveries = await tx.objectStore('lifeformDiscoveries').getAll();
+        const anomalyEvents = await tx.objectStore('anomalyEvents').getAll();
         const universeSpecificSettings = await tx.objectStore('universeSpecificSettings').get(0);
         const empire = await getExportEmpire(tx);
         await tx.done;
@@ -188,6 +191,7 @@ async function getExportData(): Promise<V2Export> {
             expeditions,
             debrisFieldReports,
             lifeformDiscoveries,
+            anomalyEvents,
             universeSpecificSettings,
             empire,
         });
@@ -326,6 +330,7 @@ async function getExportEmpire(
             | 'expeditions'
             | 'debrisFieldReports'
             | 'lifeformDiscoveries'
+            | 'anomalyEvents'
             | 'universeSpecificSettings'
             | 'empire'
         )[],
@@ -347,6 +352,8 @@ async function getExportEmpire(
     const lifeformExperience =
         ((await store.get('lifeformExperience')) as DbPlayerLifeformExperience | undefined)
         ?? createRecord(ValidLifeformTypes, 0);
+
+    const anomalyBuildings = (await store.get('anomalyBuildings')) as AnomalyBuildings | undefined;
 
     const keys = await store.getAllKeys();
 
@@ -459,6 +466,7 @@ async function getExportEmpire(
         officers,
         planetOrder,
         lifeformExperience,
+        ...(anomalyBuildings != null && { anomalyBuildings }),
     };
 }
 

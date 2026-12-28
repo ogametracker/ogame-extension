@@ -225,6 +225,15 @@ const tabs = computed<Tab[]>(() => {
             keyboardIcon: 'mdi mdi-numeric-7',
             canBeDefault: true,
         },
+        {
+            key: 'orion',
+            to: { name: 'orion' },
+            icon: 'mdi mdi-orbit',
+            label: translations().extension.orion.header,
+            keyboardKey: '8',
+            keyboardIcon: 'mdi mdi-numeric-8',
+            canBeDefault: true,
+        },
         // {
         //     key: 'espionage',
         //     to: { name: 'espionage' },

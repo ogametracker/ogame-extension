@@ -847,6 +847,132 @@ export default [
                 ],
             },
             {
+                redirect: {"name":"orion/overview"},
+                meta: {"color":"#0891a8"},
+                name: "orion",
+                path: "orion",
+                component: () => import("../views/orion/Index.vue"),
+                children: [
+                    {
+                        name: "orion/items",
+                        path: "items",
+                        component: () => import("../views/orion/Items.vue"),
+                    },
+                    {
+                        name: "orion/overview",
+                        path: "overview",
+                        component: () => import("../views/orion/Overview.vue"),
+                    },
+                    {
+                        name: "orion/ships",
+                        path: "ships",
+                        component: () => import("../views/orion/Ships.vue"),
+                    },
+                    {
+                        name: "orion/upgrades",
+                        path: "upgrades",
+                        component: () => import("../views/orion/Upgrades.vue"),
+                    },
+                    {
+                        redirect: {"name":"orion/anomalies/records"},
+                        name: "orion/anomalies",
+                        path: "anomalies",
+                        component: () => import("../views/orion/anomalies/Index.vue"),
+                        children: [
+                            {
+                                name: "orion/anomalies/fleets",
+                                path: "fleets",
+                                component: () => import("../views/orion/anomalies/Fleets.vue"),
+                            },
+                            {
+                                name: "orion/anomalies/missions",
+                                path: "missions",
+                                component: () => import("../views/orion/anomalies/Missions.vue"),
+                            },
+                            {
+                                name: "orion/anomalies/records",
+                                path: "records",
+                                component: () => import("../views/orion/anomalies/Records.vue"),
+                            },
+                        ],
+                    },
+                    {
+                        redirect: {"name":"orion/history/all"},
+                        name: "orion/history",
+                        path: "history",
+                        component: () => import("../views/orion/history/Index.vue"),
+                        children: [
+                            {
+                                name: "orion/history/all",
+                                path: "all",
+                                component: () => import("../views/orion/history/All.vue"),
+                            },
+                            {
+                                name: "orion/history/collections",
+                                path: "collections",
+                                component: () => import("../views/orion/history/Collections.vue"),
+                            },
+                            {
+                                name: "orion/history/expeditions",
+                                path: "expeditions",
+                                component: () => import("../views/orion/history/Expeditions.vue"),
+                            },
+                            {
+                                name: "orion/history/scans",
+                                path: "scans",
+                                component: () => import("../views/orion/history/Scans.vue"),
+                            },
+                        ],
+                    },
+                    {
+                        redirect: {"name":"orion/lithium/table"},
+                        name: "orion/lithium",
+                        path: "lithium",
+                        component: () => import("../views/orion/lithium/Index.vue"),
+                        children: [
+                            {
+                                name: "orion/lithium/chart",
+                                path: "chart",
+                                component: () => import("../views/orion/lithium/Chart.vue"),
+                            },
+                            {
+                                name: "orion/lithium/table",
+                                path: "table",
+                                component: () => import("../views/orion/lithium/Table.vue"),
+                            },
+                        ],
+                    },
+                    {
+                        redirect: {"name":"orion/rewards/table"},
+                        name: "orion/rewards",
+                        path: "rewards",
+                        component: () => import("../views/orion/rewards/Index.vue"),
+                        children: [
+                            {
+                                name: "orion/rewards/chart",
+                                path: "chart",
+                                component: () => import("../views/orion/rewards/Chart.vue"),
+                            },
+                            {
+                                name: "orion/rewards/days",
+                                path: "days",
+                                component: () => import("../views/orion/rewards/Days.vue"),
+                            },
+                            {
+                                name: "orion/rewards/table",
+                                path: "table",
+                                component: () => import("../views/orion/rewards/Table.vue"),
+                            },
+                            {
+                                name: "orion/rewards/types",
+                                path: "types",
+                                component: () => import("../views/orion/rewards/Types.vue"),
+                            },
+                        ],
+                    },
+                ],
+            },
+            {
                 redirect: {"name":"resource-balance/chart"},
                 meta: {"color":"#a9460c"},
                 name: "resource-balance",
