@@ -12,5 +12,9 @@ export type OgameCombatReport = {
     winner: 'attacker' | 'defender' | 'none';
     loot: Record<'metal' | 'crystal' | 'deuterium', number>;
     debris: Record<'metal' | 'crystal' | 'deuterium', number>;
+    collectedByReapers: {
+        total: Record<'metal' | 'crystal' | 'deuterium', number>;
+        byPlayer: Record<'metal' | 'crystal' | 'deuterium', number>;
+    };
     playerLosses: Record<ShipType, number>;
 };

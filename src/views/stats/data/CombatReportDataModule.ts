@@ -51,6 +51,8 @@ export const useCombatReportStore = defineStore('combatReport', () => {
 
     const dailyResults = ref<Partial<Record<number, DailyCombatReportResult>>>({});
 
+    const anomalyCombats = ref<CombatReport[]>([]);
+
     const internal_firstDate = ref<number | null>(null);
 
     const internal_count = ref(0);
@@ -113,6 +115,10 @@ export const useCombatReportStore = defineStore('combatReport', () => {
 
     function addCombatReportToDailyResult(report: CombatReport) {
         internal_count.value++;
+
+        if (report.isAnomaly) {
+            anomalyCombats.value.push(report);
+        }
 
         const day = startOfDay(report.date).getTime();
 
@@ -196,6 +202,7 @@ export const useCombatReportStore = defineStore('combatReport', () => {
     return {
         ready,
         dailyResults,
+        anomalyCombats,
         internal_firstDate,
         internal_count,
         count,

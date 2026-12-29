@@ -31,6 +31,11 @@ async function getDatabase<TSchema>(
         databases[name] = dbPromise = openDB<TSchema>(name, DbVersion, { upgrade });
         const db = await dbPromise;
         db.addEventListener('close', ev => delete databases[name]);
+        // do not block the upgrade of the database after an update of the extension
+        db.addEventListener('versionchange', () => {
+            db.close();
+            delete databases[name];
+        });
     }
 
     return await dbPromise;
@@ -62,6 +67,9 @@ export async function getPlayerDatabase(meta: MessageOgameMeta): Promise<IDBPDat
         }
         if (oldVersion < 8) {
             db.createObjectStore('combatReports.ignored');
+        }
+        if (oldVersion < 10 && !db.objectStoreNames.contains('anomalyEvents')) {
+            db.createObjectStore('anomalyEvents', { keyPath: 'id' });
         }
     });
 }

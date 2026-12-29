@@ -1,0 +1,208 @@
+.ogame-tracker-anomaly-ratio-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.ogame-tracker-anomaly-ratio {
+    margin-bottom: 4px;
+    padding: 1px 6px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    background: rgba(black, 0.45);
+    color: #c8c8c8;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 1.3;
+    text-align: center;
+    white-space: nowrap;
+    cursor: help;
+}
+
+.ogame-tracker-anomaly-card {
+    &.is-hidden {
+        display: none !important;
+    }
+
+    &.is-colored {
+        outline: 3px solid var(--ogame-tracker-anomaly-color);
+        outline-offset: -2px;
+        box-shadow: 0 0 12px var(--ogame-tracker-anomaly-color);
+
+        .ogame-tracker-anomaly-ratio {
+            border-color: var(--ogame-tracker-anomaly-color);
+            background: var(--ogame-tracker-anomaly-color);
+            color: var(--ogame-tracker-anomaly-text-color);
+        }
+    }
+}
+
+.ogame-tracker-anomaly-toolbar {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 7px 9px;
+    border: 1px solid #2b4a66;
+    border-radius: 5px;
+    background: #0d1520;
+    color: #9ab;
+    font-size: 11px;
+
+    > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px 12px;
+    }
+
+    label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    button {
+        margin: 0;
+        padding: 4px 8px;
+        border: 1px solid #2b4a66;
+        background: #111c29;
+        color: #9ab;
+        font-size: 11px;
+        cursor: pointer;
+
+        &:hover {
+            background: #1a2c40;
+        }
+
+        &[aria-pressed='true'] {
+            background: #2b5b88;
+            color: white;
+        }
+    }
+
+    input {
+        margin: 0;
+
+        &[type='number'] {
+            box-sizing: border-box;
+            width: 58px;
+            height: 22px;
+            padding: 0 5px;
+            border: 1px solid #2b4a66;
+            background: #111c29;
+            color: #cfe0ee;
+            font-size: 11px;
+        }
+
+        &[type='color'] {
+            width: 46px;
+            height: 22px;
+            padding: 0;
+            border: 1px solid #2b4a66;
+            background: none;
+        }
+    }
+
+    .button-group {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+
+        button + button {
+            border-left: 0;
+        }
+    }
+
+    .card-count {
+        margin-left: auto;
+    }
+
+    .color-panel {
+        flex-direction: column;
+        align-items: flex-start;
+
+        > div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    }
+}
+
+.ogame-tracker-anomaly-lithium {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 18px;
+    padding: 5px 8px;
+    color: #9ab;
+    font-size: 11px;
+
+    .is-free {
+        color: #4fd66b;
+    }
+
+    .is-missing {
+        color: #ff6b5e;
+    }
+
+    span:empty {
+        display: none;
+    }
+}
+
+.ogame-tracker-anomaly-coordinates {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+
+    // the attribute is necessary to override the styles of the game
+    input[type='text'] {
+        box-sizing: border-box;
+        width: 70px;
+        height: 20px;
+        margin: 0;
+        padding: 0 5px;
+        border: 1px solid #2b4a66;
+        border-radius: 3px;
+        background: #0d1621;
+        color: #cfe0ee;
+        font-size: 11px;
+        text-align: center;
+
+        &.is-invalid {
+            border-color: #ff3b3b;
+        }
+    }
+
+    .is-correct {
+        color: #4fd66b;
+    }
+
+    .is-wrong {
+        color: #ff3b3b;
+        font-weight: bold;
+    }
+}
+
+.ogame-tracker-anomaly-coordinates-warning {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    transform: translateX(-50%);
+    background: #0d1117;
+    color: #ff3b3b;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+    pointer-events: none;
+
+    &:empty {
+        display: none;
+    }
+}

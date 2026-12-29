@@ -21,6 +21,11 @@
                     "
                 />
             </button>
+
+            <button class="delete-button" @click="clearAnomalies()">
+                <span class="mdi mdi-orbit" />
+                <span v-text="translations().extension.settings.dangerZone.deleteAnomalies.button(accountAndServer)" />
+            </button>
         </div>
         <hr />
 
@@ -51,6 +56,7 @@
 import LoadingSpinner from '@stats/components/common/LoadingSpinner.vue';
 import { computed, onMounted, ref } from 'vue';
 import { translations, formatNumber } from '@stats/i18n';
+import { useAnomalyStore } from '../../data/AnomalyDataModule';
 import { useCombatReportStore } from '../../data/CombatReportDataModule';
 import { useDebrisFieldReportStore } from '../../data/DebrisFieldReportDataModule';
 import { useExpeditionStore } from '../../data/ExpeditionDataModule';
@@ -62,6 +68,8 @@ const expeditionStore = useExpeditionStore();
 const combatReportStore = useCombatReportStore();
 
 const debrisFieldReportStore = useDebrisFieldReportStore();
+
+const anomalyStore = useAnomalyStore();
 
 const universesAndAccountsStore = useUniversesAndAccountsStore();
 
@@ -136,6 +144,25 @@ async function clearDebrisFieldReports() {
     }
 }
 
+async function clearAnomalies() {
+    const confirmed = window.confirm(
+        translations().extension.settings.dangerZone.deleteAnomalies.confirmationText(
+            accountAndServer.value,
+            formatNumber(anomalyStore.count),
+        )
+            + '\n\n'
+            + translations().extension.settings.dangerZone.doYouWantToContinue,
+    );
+
+    if (confirmed) {
+        isDeleting.value = true;
+        await anomalyStore.clear();
+
+        window.location.hash = '';
+        window.location.reload();
+    }
+}
+
 async function deleteAccount() {
     const confirmed = window.confirm(
         translations().extension.settings.dangerZone.deleteAccount.confirmationText(accountAndServer.value)
@@ -195,6 +222,7 @@ onMounted(async () => {
     await expeditionStore.ready;
     await combatReportStore.ready;
     await debrisFieldReportStore.ready;
+    await anomalyStore.ready;
 
     await universesAndAccountsStore.ready;
 });

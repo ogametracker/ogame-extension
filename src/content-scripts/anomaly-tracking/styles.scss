@@ -1,0 +1,19 @@
+.ogame-tracker-anomaly-toast {
+    position: fixed;
+    right: 12px;
+    bottom: 44px;
+    z-index: 100000;
+    max-width: 400px;
+    padding: 6px 10px;
+    border: 1px solid #2f7a45;
+    border-radius: 4px;
+    background: #123a1f;
+    color: #bdf5c9;
+    font-size: 11px;
+
+    &.is-warning {
+        border-color: #7a5a2f;
+        background: #3a2a12;
+        color: #f5dcbd;
+    }
+}

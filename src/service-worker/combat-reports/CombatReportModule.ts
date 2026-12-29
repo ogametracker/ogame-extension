@@ -38,6 +38,12 @@ export class CombatReportModule {
         // check if combat report already tracked => if true, return tracked data
         const knownReport = await db.get('combatReports', combatReportData.id);
         if (knownReport != null) {
+            // add data to reports tracked before it was saved
+            if (this.isIncomplete(knownReport)) {
+                knownReport.collectedByReapers = combatReportData.ogameCombatReport.collectedByReapers;
+                await db.put('combatReports', knownReport);
+            }
+
             return {
                 success: true,
                 result: {
@@ -104,6 +110,11 @@ export class CombatReportModule {
         // check if expedition already tracked => if true, return tracked data
         const knownReport = await db.get('combatReports', message.data);
         if (knownReport != null) {
+            // the content script sends the full report if it is not known
+            if (this.isIncomplete(knownReport)) {
+                return { success: false };
+            }
+
             return {
                 success: true,
                 result: {
@@ -128,6 +139,10 @@ export class CombatReportModule {
         }
 
         return { success: false };
+    }
+
+    private isIncomplete(report: CombatReport): boolean {
+        return report.isAnomaly == true && report.collectedByReapers == null;
     }
 
     private parseCombatReport(rawCombatReportData: RawCombatReportData): CombatReport {
@@ -181,6 +196,7 @@ export class CombatReportModule {
             isAnomaly: ogameCombatReport.isAnomaly,
             loot,
             debrisField,
+            collectedByReapers: ogameCombatReport.collectedByReapers,
             lostShips,
         };
         return report;

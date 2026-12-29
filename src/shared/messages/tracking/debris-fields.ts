@@ -7,6 +7,11 @@ export interface RawDebrisFieldMessageData {
     id: number;
     date: number;
     coords: Coordinates;
+    availableResources?: {
+        metal: number;
+        crystal: number;
+        deuterium: number;
+    };
     resources: {
         metal: number;
         crystal: number;

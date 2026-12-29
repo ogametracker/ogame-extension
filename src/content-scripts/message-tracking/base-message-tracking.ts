@@ -8,6 +8,7 @@ import { cssClasses } from './utils';
 import { expeditionTracking } from './expedition-tracking';
 import { lifeformDiscoveryTracking } from './lifeform-discovery-tracking';
 import { combatTracking } from './combat-report-tracking';
+import { anomalyRewardTracking } from './anomaly-reward-tracking';
 
 type Tracking = {
     onMessage: (message: Message<MessageType, any>) => void;
@@ -16,7 +17,13 @@ type Tracking = {
     onInit?: () => void;
 };
 
-const trackings: Tracking[] = [combatTracking, debrisFieldTracking, expeditionTracking, lifeformDiscoveryTracking];
+const trackings: Tracking[] = [
+    combatTracking,
+    debrisFieldTracking,
+    expeditionTracking,
+    lifeformDiscoveryTracking,
+    anomalyRewardTracking,
+];
 
 let pageContentElement: Element | null = null;
 

@@ -1,3 +1,5 @@
+import { AnomalyBuildings } from '@ogame-tracker/shared/models/anomalies/AnomalyBuildings';
+import { AnomalyEvent } from '@ogame-tracker/shared/models/anomalies/AnomalyEvent';
 import { LifeformDiscoveryEvent } from '@ogame-tracker/shared/models/lifeform-discoveries/LifeformDiscoveryEvent';
 import { HighscoreTypeName } from '@ogame-tracker/shared/models/ogame/highscore';
 import { LifeformBuildingType } from '@ogame-tracker/shared/models/ogame/lifeforms/LifeformBuildingType';
@@ -28,6 +30,7 @@ export interface V2ExportedAccount {
     expeditions: ExpeditionEvent[];
     debrisFieldReports: DebrisFieldReport[];
     lifeformDiscoveries?: LifeformDiscoveryEvent[];
+    anomalyEvents?: AnomalyEvent[];
     empire: V2ExportedEmpire;
     universeSpecificSettings?: UniverseSpecificSettings;
 }
@@ -48,6 +51,7 @@ export interface V2ExportedEmpire {
     planetOrder?: number[];
     planets: V2ExportedEmpirePlanet[];
     moons: V2ExportedEmpireMoon[];
+    anomalyBuildings?: AnomalyBuildings;
 
     lifeformExperience?: Record<ValidLifeformType, number>;
 }

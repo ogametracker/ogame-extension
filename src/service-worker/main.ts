@@ -2,6 +2,7 @@ import { Message } from '@ogame-tracker/shared/messages/Message';
 import { MessageType } from '@ogame-tracker/shared/messages/MessageType';
 import { _log, _logDebug, _logError, _logWarning } from '@ogame-tracker/shared/utils/_log';
 import { _throw } from '@ogame-tracker/shared/utils/_throw';
+import { AnomalyService } from './anomalies/AnomalyService';
 import { CombatReportService } from './combat-reports/CombatReportService';
 import { DebrisFieldReportService } from './debris-fields-reports/DebrisFieldReportService';
 import { EmpireService } from './empire/EmpireService';
@@ -22,6 +23,7 @@ const services: MessageService[] = [
     settingsService,
     new ExpeditionService(),
     new LifeformDiscoveryService(),
+    new AnomalyService(),
     new CombatReportService(),
     new DebrisFieldReportService(),
     new EmpireService(),

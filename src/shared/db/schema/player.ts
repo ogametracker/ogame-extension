@@ -1,3 +1,5 @@
+import { AnomalyBuildings } from '@ogame-tracker/shared/models/anomalies/AnomalyBuildings';
+import { AnomalyEvent } from '@ogame-tracker/shared/models/anomalies/AnomalyEvent';
 import { CombatReport } from '@ogame-tracker/shared/models/combat-reports/CombatReport';
 import { DebrisFieldReport } from '@ogame-tracker/shared/models/debris-field-reports/DebrisFieldReport';
 import { ExpeditionEvent } from '@ogame-tracker/shared/models/expeditions/ExpeditionEvents';
@@ -115,7 +117,8 @@ type DbEmpire =
     | { key: `moon.${number}.ships`; value: DbShipAmounts }
     | { key: `moon.${number}.defenses`; value: DbDefenseAmounts }
     | { key: `moon.${number}.activeItems`; value: DbActiveItems }
-    | { key: 'fleets'; value: DbFleets };
+    | { key: 'fleets'; value: DbFleets }
+    | { key: 'anomalyBuildings'; value: AnomalyBuildings };
 
 export interface OgameTrackerPlayerDbSchema extends DBSchema {
     combatReports: {
@@ -140,6 +143,11 @@ export interface OgameTrackerPlayerDbSchema extends DBSchema {
     lifeformDiscoveries: {
         key: number;
         value: LifeformDiscoveryEvent;
+    };
+
+    anomalyEvents: {
+        key: string;
+        value: AnomalyEvent;
     };
 
     empire: DbEmpire;

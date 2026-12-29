@@ -353,6 +353,27 @@ function parseCombatReportData(element: Element): OgameCombatReport {
         return playerLossesPerFleet.map(fleet => fleet[ship]).reduce((acc, cur) => acc + cur, 0);
     });
 
+    // The report does not contain the owner of the reapers which collected the debris field.
+    // They belong to the player if own reapers survived and no other player had reapers. NPCs do not collect debris fields.
+    const hasReapers = (fleet: any) => {
+        const lastRoundFleet = lastCombatRound.fleets.find(
+            (f: any) => f.side == fleet.side && f.fleetId == fleet.fleetId,
+        );
+        return lastRoundFleet != null
+            ? lastRoundFleet.technologies.some((t: any) => t.technologyId == ShipType.reaper && t.remaining > 0)
+            : fleet.combatTechnologies.some((t: any) => t.technologyId == ShipType.reaper);
+    };
+    const isCollectedByPlayer =
+        playerFleets.some(hasReapers)
+        && !rawFleets.some((f: any) => f.player?.type != 'npc' && f.player?.id != playerId && hasReapers(f));
+    const getRecycledAmount = (resource: string): number =>
+        rawResult.debris.resources.find((r: any) => r.resource == resource)?.recycled ?? 0;
+    const recycled = {
+        metal: getRecycledAmount('metal'),
+        crystal: getRecycledAmount('crystal'),
+        deuterium: getRecycledAmount('deuterium'),
+    };
+
     const isEspionageCombat = rawFleets
         .filter((f: any) => f.side == 'attacker')
         .every((f: any) => f.combatTechnologies.every((t: any) => t.technologyId == ShipType.espionageProbe));
@@ -388,6 +409,11 @@ function parseCombatReportData(element: Element): OgameCombatReport {
             metal: rawResult.debris.resources.find((r: any) => r.resource == 'metal')?.total ?? 0,
             crystal: rawResult.debris.resources.find((r: any) => r.resource == 'crystal')?.total ?? 0,
             deuterium: rawResult.debris.resources.find((r: any) => r.resource == 'deuterium')?.total ?? 0,
+        },
+
+        collectedByReapers: {
+            total: recycled,
+            byPlayer: isCollectedByPlayer ? recycled : { metal: 0, crystal: 0, deuterium: 0 },
         },
 
         playerLosses,

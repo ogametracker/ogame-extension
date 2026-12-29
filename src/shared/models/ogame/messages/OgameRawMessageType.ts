@@ -5,4 +5,5 @@ export enum OgameRawMessageType {
     fleetArrival = 34,
     expedition = 41,
     lifeformDiscovery = 61,
+    anomalyReward = 76,
 }

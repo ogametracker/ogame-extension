@@ -20,6 +20,7 @@ import type { DropDatabaseConnectionsMessage } from '@ogame-tracker/shared/messa
 import { MessageType } from '@ogame-tracker/shared/messages/MessageType';
 import type { OgameTrackerPlayerDbSchema, OgameTrackerServerDbSchema } from '@ogame-tracker/shared/db/schema';
 import { useUniverseHistoryStore } from './UniverseHistoryDataModule';
+import { useAnomalyStore } from './AnomalyDataModule';
 import { useExpeditionStore } from './ExpeditionDataModule';
 import { useDebrisFieldReportStore } from './DebrisFieldReportDataModule';
 import { useEmpireStore } from './EmpireDataModule';
@@ -99,6 +100,7 @@ export const useUniversesAndAccountsStore = defineStore('universesAndAccounts', 
         await useCombatReportStore().clear();
         await useExpeditionStore().clear();
         await useDebrisFieldReportStore().clear();
+        await useAnomalyStore().clear();
 
         await useEmpireStore().clear();
 
