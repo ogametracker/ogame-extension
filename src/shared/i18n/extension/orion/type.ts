@@ -58,11 +58,15 @@ export interface OrionTranslations {
     settings: {
         includeItems: string;
         includeExpeditions: string;
+        includeLostShips: string;
         shortNumbers: string;
         showDisplayAids: string;
     };
     tiles: {
         totalWithExpeditions: string;
+        totalAfterLosses: string;
+        totalWithExpeditionsAfterLosses: string;
+        minusLostShips: string;
         includedItems: string;
         includedExpeditions: string;
         net: string;
@@ -88,7 +92,6 @@ export interface OrionTranslations {
         buildings: string;
         openEmpire: string;
         income: string;
-        incomeSinceItems: string;
         since: string;
         amortization: string;
         reached: string;
@@ -96,6 +99,48 @@ export interface OrionTranslations {
         amortized: string;
         perExpedition: string;
         openMessages: string;
+        lostShips: string;
+        lostShipsInfo: string;
+        combats: string;
+        debrisFields: string;
+        afterLosses: string;
+        openCombatReports: string;
+    };
+    lostShips: {
+        amount: string;
+        anomaly: string;
+        result: string;
+        results: {
+            won: string;
+            lost: string;
+            draw: string;
+        };
+        shipsLost: string;
+        losses: string;
+        debrisField: string;
+        debrisFieldValue: string;
+        collectedDebrisFields: string;
+        netLoss: string;
+        countUpTo: string;
+        hoursAfterCombat: string;
+        hoursInfo: string;
+        debrisFieldsByPosition: string;
+        lastCombat: string;
+        created: string;
+        collected: string;
+        byReapers: string;
+        byReapersShort: string;
+        left: string;
+        notCollected: string;
+        statusLabel: string;
+        status: {
+            collected: string;
+            partial: string;
+            open: string;
+            missed: string;
+            incomplete: string;
+        };
+        incompleteInfo: string;
     };
     table: {
         target: string;

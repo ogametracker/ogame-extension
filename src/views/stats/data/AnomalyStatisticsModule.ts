@@ -1,4 +1,4 @@
-import { addDays, differenceInCalendarDays, format, parseISO, startOfDay, subDays } from 'date-fns';
+import { addDays, differenceInCalendarDays, format, startOfDay, subDays } from 'date-fns';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef, watch } from 'vue';
 import {
@@ -12,6 +12,8 @@ import type {
     AnomalyEventLithiumFind,
     AnomalyEventScan,
 } from '@ogame-tracker/shared/models/anomalies/AnomalyEvent';
+import type { CombatReport } from '@ogame-tracker/shared/models/combat-reports/CombatReport';
+import type { DebrisFieldReport } from '@ogame-tracker/shared/models/debris-field-reports/DebrisFieldReport';
 import type { PlanetData } from '@ogame-tracker/shared/models/empire/PlanetData';
 import type { ExpeditionEvent } from '@ogame-tracker/shared/models/expeditions/ExpeditionEvents';
 import { ExpeditionEventType } from '@ogame-tracker/shared/models/expeditions/ExpeditionEventType';
@@ -19,9 +21,9 @@ import { PlayerClass } from '@ogame-tracker/shared/models/ogame/classes/PlayerCl
 import { getLifeformTechnologyBonus } from '@ogame-tracker/shared/models/ogame/lifeforms/buildings/getLifeformTechnologyBonus';
 import { LifeformTechnologyResearchBuildingsByLifeform } from '@ogame-tracker/shared/models/ogame/lifeforms/buildings/LifeformBuildings';
 import { LifeformTechnologyType } from '@ogame-tracker/shared/models/ogame/lifeforms/LifeformTechnologyType';
-import { ResourceTypes } from '@ogame-tracker/shared/models/ogame/resources/ResourceType';
-import type { ResourceType } from '@ogame-tracker/shared/models/ogame/resources/ResourceType';
-import { ShipTypes } from '@ogame-tracker/shared/models/ogame/ships/ShipTypes';
+import type { Coordinates } from '@ogame-tracker/shared/models/ogame/common/Coordinates';
+import { ResourceType, ResourceTypes } from '@ogame-tracker/shared/models/ogame/resources/ResourceType';
+import { ShipByTypes, ShipTypes } from '@ogame-tracker/shared/models/ogame/ships/ShipTypes';
 import type { AnomalySettings } from '@ogame-tracker/shared/models/universe-specific-settings/UniverseSpecificSettings';
 import { createRecord } from '@ogame-tracker/shared/utils/createRecord';
 import { getItemValue } from '@stats/models/anomalies/itemValue';
@@ -31,6 +33,8 @@ import { getProductionBreakdowns } from '@stats/models/empire/production';
 import { getMsuOrDsu } from '@stats/models/settings/getMsuOrDsu';
 import { isInRange } from '@stats/utils/dateRanges';
 import { getShipResources, useAnomalyStore } from './AnomalyDataModule';
+import { useCombatReportStore } from './CombatReportDataModule';
+import { useDebrisFieldReportStore } from './DebrisFieldReportDataModule';
 import { useEmpireStore } from './EmpireDataModule';
 import { useExpeditionStore } from './ExpeditionDataModule';
 import { useSettingsStore } from './SettingsDataModule';
@@ -60,6 +64,20 @@ export type AnomalyRangeSelection = { index: number } | { from: string; to: stri
 
 const sum = <T>(items: T[], getValue: (item: T) => number) => items.reduce((acc, item) => acc + getValue(item), 0);
 
+export const defaultDebrisFieldHours = 4;
+export const maxDebrisFieldHours = 168;
+
+export type AnomalyDebrisFieldStatus = 'collected' | 'partial' | 'open' | 'missed' | 'incomplete';
+
+/** all combats at the same position with less than the selected time between them share a debris field */
+export interface AnomalyDebrisField {
+    coordinates: Coordinates;
+    combats: CombatReport[];
+    reports: DebrisFieldReport[];
+}
+
+const getCoordinatesKey = ({ galaxy, system, position }: Coordinates) => `${galaxy}:${system}:${position}`;
+
 const toDayString = (date: number | Date) => format(date, 'yyyy-MM-dd');
 
 /** lithium as reward, usually there is only the separate message about additional lithium */
@@ -72,6 +90,8 @@ const getRewardedLithium = ({ others }: AnomalyEventCollection) =>
 /** everything that is calculated by the tracked anomaly events and the settings of the player */
 export const useAnomalyStatisticsStore = defineStore('anomalyStatistics', () => {
     const anomalyStore = useAnomalyStore();
+    const combatReportStore = useCombatReportStore();
+    const debrisFieldReportStore = useDebrisFieldReportStore();
     const empireStore = useEmpireStore();
     const expeditionStore = useExpeditionStore();
     const settingsStore = useSettingsStore();
@@ -80,6 +100,9 @@ export const useAnomalyStatisticsStore = defineStore('anomalyStatistics', () => 
     const settings = computed<AnomalySettings>(() => universeSettingsStore.settings?.anomalies ?? {});
     const includeItems = computed(() => settings.value.includeItems ?? true);
     const includeExpeditions = computed(() => settings.value.includeExpeditions ?? false);
+    const includeLostShips = computed(() => settings.value.includeLostShips ?? false);
+    const debrisFieldHours = computed(() => settings.value.debrisFieldHours ?? defaultDebrisFieldHours);
+    const maxDebrisFieldAge = computed(() => debrisFieldHours.value * 60 * 60 * 1000);
 
     function updateSettings(changes: Partial<AnomalySettings>) {
         universeSettingsStore.updateSettings({
@@ -177,6 +200,189 @@ export const useAnomalyStatisticsStore = defineStore('anomalyStatistics', () => 
     const selectedLithiumFinds = computed(() => lithiumFinds.value.filter(find => isSelected(find.date)));
     const selectedExpeditions = computed(() => expeditions.value.filter(({ event }) => isSelected(event.date)));
 
+    // ---------- ships lost in combats on anomalies ----------
+
+    /**
+     * If reapers collect a part of the debris field in a combat, OGame also creates a harvest report with the same date
+     * and coordinates. Only the owner of the reapers gets this report, so it is preferred over the combat report.
+     */
+    const reapersByCombat = computed(() => {
+        const maxDifference = 2_000;
+        const reportIds = new Set<number>();
+        const byCombat = new Map<number, NonNullable<CombatReport['collectedByReapers']>>();
+        const reports: Record<string, DebrisFieldReport[]> = {};
+        for (const report of debrisFieldReportStore.reportsWithCoordinates) {
+            (reports[getCoordinatesKey(report.coordinates!)] ??= []).push(report);
+        }
+
+        for (const { id, date, coordinates, collectedByReapers } of combatReportStore.anomalyCombats) {
+            // older reports: the harvest report is handled like the one of a recycler
+            if (collectedByReapers == null) {
+                continue;
+            }
+
+            const { total } = collectedByReapers;
+            const harvestReports = (reports[getCoordinatesKey(coordinates)] ?? []).filter(
+                report =>
+                    Math.abs(report.date - date) <= maxDifference
+                    // more than the reapers collected: normal harvest report
+                    && ResourceTypes.every(res => (report[res] ?? 0) <= total[res]),
+            );
+            if (harvestReports.length == 0) {
+                byCombat.set(id, collectedByReapers);
+                continue;
+            }
+
+            harvestReports.forEach(report => reportIds.add(report.id));
+            byCombat.set(id, {
+                total,
+                byPlayer: createRecord(ResourceTypes, res => sum(harvestReports, report => report[res] ?? 0)),
+            });
+        }
+        return { byCombat, reportIds };
+    });
+
+    /**
+     * Debris fields collected at the coordinates of an anomaly within the selected time after a combat.
+     * They are assigned to the last combat before, so that the losses and the debris field are in the same period.
+     */
+    const debrisFieldsByCombat = computed(() => {
+        const combats: Record<string, CombatReport[]> = {};
+        for (const combat of combatReportStore.anomalyCombats) {
+            (combats[getCoordinatesKey(combat.coordinates)] ??= []).push(combat);
+        }
+
+        const result = new Map<number, DebrisFieldReport[]>();
+        for (const report of debrisFieldReportStore.reportsWithCoordinates) {
+            if (reapersByCombat.value.reportIds.has(report.id)) {
+                continue;
+            }
+            const [lastCombat] = (combats[getCoordinatesKey(report.coordinates!)] ?? [])
+                .filter(({ date }) => date <= report.date && report.date - date <= maxDebrisFieldAge.value)
+                .sort((a, b) => b.date - a.date);
+            if (lastCombat != null) {
+                result.set(lastCombat.id, [...(result.get(lastCombat.id) ?? []), report]);
+            }
+        }
+        return result;
+    });
+
+    const selectedCombats = computed(() => {
+        const { factor, deuteriumFactor } = settingsStore.settings.lostShipsResourceUnits;
+        return combatReportStore.anomalyCombats
+            .filter(({ date }) => isSelected(date))
+            .sort((a, b) => b.date - a.date)
+            .map(report => {
+                const shipResources = createRecord(
+                    ResourceTypes,
+                    res =>
+                        sum(ShipTypes, ship => ShipByTypes[ship].cost[res] * report.lostShips[ship])
+                        * (res == ResourceType.deuterium ? deuteriumFactor : factor),
+                );
+                const debrisFields = debrisFieldsByCombat.value.get(report.id) ?? [];
+                const reapers = reapersByCombat.value.byCombat.get(report.id);
+                const reaperDebris = createRecord(ResourceTypes, res => reapers?.byPlayer[res] ?? 0);
+                const debris = createRecord(
+                    ResourceTypes,
+                    res => sum(debrisFields, field => field[res] ?? 0) + reaperDebris[res],
+                );
+                const shipValue = getMsuOrDsu(shipResources);
+                const debrisValue = getMsuOrDsu(debris);
+                return {
+                    report,
+                    shipResources,
+                    shipValue,
+                    debris,
+                    debrisValue,
+                    reaperDebris,
+                    reaperValue: getMsuOrDsu(reaperDebris),
+                    value: shipValue - debrisValue,
+                };
+            });
+    });
+
+    /** the debris fields of all anomalies, shows if everything was collected */
+    const selectedDebrisFields = computed(() => {
+        const fields: AnomalyDebrisField[] = [];
+        const lastFields: Record<string, AnomalyDebrisField> = {};
+        for (const combat of [...combatReportStore.anomalyCombats].sort((a, b) => a.date - b.date)) {
+            const key = getCoordinatesKey(combat.coordinates);
+            let field = lastFields[key];
+            if (field == null || combat.date - field.combats.at(-1)!.date > maxDebrisFieldAge.value) {
+                field = { coordinates: combat.coordinates, combats: [], reports: [] };
+                lastFields[key] = field;
+                fields.push(field);
+            }
+            field.combats.push(combat);
+            field.reports.push(...(debrisFieldsByCombat.value.get(combat.id) ?? []));
+        }
+
+        return fields
+            .filter(({ combats }) => isSelected(combats.at(-1)!.date))
+            .map(field => ({ ...field, date: field.combats.at(-1)!.date, ...getDebrisFieldResult(field) }))
+            .filter(({ created, reports }) => reports.length > 0 || getMsuOrDsu(created) > 0)
+            .sort((a, b) => b.date - a.date);
+    });
+
+    function getDebrisFieldResult({ combats, reports }: AnomalyDebrisField) {
+        // the debris field of a combat report includes the parts collected by all reapers
+        const { byCombat } = reapersByCombat.value;
+        const getRemaining = ({ id, debrisField }: CombatReport, res: ResourceType) =>
+            (debrisField[res] ?? 0) - (byCombat.get(id)?.total[res] ?? 0);
+        const byReapers = createRecord(ResourceTypes, res =>
+            sum(combats, ({ id }) => byCombat.get(id)?.byPlayer[res] ?? 0),
+        );
+        const created = createRecord(
+            ResourceTypes,
+            res => sum(combats, combat => getRemaining(combat, res)) + byReapers[res],
+        );
+        const collected = createRecord(ResourceTypes, res => sum(reports, report => report[res] ?? 0) + byReapers[res]);
+
+        // combats add resources, harvest reports contain the exact amount before and after the harvest
+        const remaining = createRecord(ResourceTypes, res => {
+            const steps = [
+                ...combats.map(combat => ({
+                    date: combat.date,
+                    getAmount: (amount: number) => amount + getRemaining(combat, res),
+                })),
+                ...reports.map(report => ({
+                    date: report.date,
+                    getAmount: (amount: number) =>
+                        Math.max(0, (report.availableResources?.[res] ?? amount) - (report[res] ?? 0)),
+                })),
+            ].sort((a, b) => a.date - b.date);
+            return steps.reduce((amount, step) => step.getAmount(amount), 0);
+        });
+
+        let status: AnomalyDebrisFieldStatus;
+        if (ResourceTypes.some(res => remaining[res] > 0)) {
+            const isRecent = Date.now() - combats.at(-1)!.date <= maxDebrisFieldAge.value;
+            status = reports.length > 0 ? 'partial' : isRecent ? 'open' : 'missed';
+        } else {
+            status = ResourceTypes.some(res => collected[res] < created[res]) ? 'incomplete' : 'collected';
+        }
+        return { created, collected, byReapers, remaining, status };
+    }
+
+    const lostShips = computed(() => {
+        const combats = selectedCombats.value;
+        const ships = createRecord(ShipTypes, ship => sum(combats, ({ report }) => report.lostShips[ship]));
+        return {
+            ships,
+            amount: sum(ShipTypes, ship => ships[ship]),
+            shipResources: createRecord(ResourceTypes, res => sum(combats, combat => combat.shipResources[res])),
+            shipValue: sum(combats, combat => combat.shipValue),
+            debris: createRecord(ResourceTypes, res => sum(combats, combat => combat.debris[res])),
+            debrisValue: sum(combats, combat => combat.debrisValue),
+            /** already included in the debris fields */
+            reaperDebris: createRecord(ResourceTypes, res => sum(combats, combat => combat.reaperDebris[res])),
+            reaperValue: sum(combats, combat => combat.reaperValue),
+            /** the collected debris fields are already subtracted */
+            value: sum(combats, combat => combat.value),
+            combats: combats.length,
+        };
+    });
+
     // ---------- value per lithium ----------
 
     function getSummary(
@@ -266,15 +472,6 @@ export const useAnomalyStatisticsStore = defineStore('anomalyStatistics', () => 
     }
 
     const totalIncome = computed(() => getIncome(firstCollection.value));
-
-    const itemsSince = computed(() => {
-        const first = settings.value.itemsSince ?? '';
-        return first != '' ? first : firstCollection.value == null ? '' : toDayString(firstCollection.value);
-    });
-
-    const incomeSinceItems = computed(() =>
-        getIncome(itemsSince.value == '' ? null : parseISO(itemsSince.value).getTime()),
-    );
 
     // ---------- investment ----------
 
@@ -411,6 +608,8 @@ export const useAnomalyStatisticsStore = defineStore('anomalyStatistics', () => 
         settings,
         includeItems,
         includeExpeditions,
+        includeLostShips,
+        debrisFieldHours,
         updateSettings,
 
         selection,
@@ -425,6 +624,9 @@ export const useAnomalyStatisticsStore = defineStore('anomalyStatistics', () => 
         selectedScans,
         selectedLithiumFinds,
         selectedExpeditions,
+        selectedCombats,
+        selectedDebrisFields,
+        lostShips,
 
         summary,
         recent,
@@ -433,8 +635,6 @@ export const useAnomalyStatisticsStore = defineStore('anomalyStatistics', () => 
 
         firstCollection,
         totalIncome,
-        itemsSince,
-        incomeSinceItems,
 
         calculatedInvestment,
         investment,

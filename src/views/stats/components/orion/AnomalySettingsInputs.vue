@@ -11,6 +11,12 @@
             :label="translations().extension.orion.settings.includeExpeditions"
         />
         <Checkbox
+            :model-value="statisticsStore.includeLostShips"
+            @update:model-value="statisticsStore.updateSettings({ includeLostShips: $event })"
+            :label="translations().extension.orion.settings.includeLostShips"
+        />
+        <DebrisFieldHoursInput />
+        <Checkbox
             :model-value="statisticsStore.settings.shortNumbers ?? false"
             @update:model-value="statisticsStore.updateSettings({ shortNumbers: $event })"
             :label="translations().extension.orion.settings.shortNumbers"
@@ -25,6 +31,7 @@
 
 <script setup lang="ts">
 import Checkbox from '@stats/components/common/Checkbox.vue';
+import DebrisFieldHoursInput from '@stats/components/orion/DebrisFieldHoursInput.vue';
 import { useAnomalyStatisticsStore } from '@stats/data/AnomalyStatisticsModule';
 import { useSettingsStore } from '@stats/data/SettingsDataModule';
 import { translations } from '@stats/i18n';

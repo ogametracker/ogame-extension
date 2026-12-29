@@ -30,6 +30,16 @@ export class DebrisFieldReportModule {
         // check if expedition already tracked => if true, return tracked data
         const knownReport = await db.get('debrisFieldReports', messageData.id);
         if (knownReport != null) {
+            // add data to reports tracked before it was saved
+            if (
+                knownReport.coordinates == null
+                || (knownReport.availableResources == null && messageData.availableResources != null)
+            ) {
+                knownReport.coordinates = messageData.coords;
+                knownReport.availableResources = messageData.availableResources;
+                await db.put('debrisFieldReports', knownReport);
+            }
+
             return {
                 success: true,
                 result: {
@@ -75,6 +85,8 @@ export class DebrisFieldReportModule {
                 crystal: data.resources.crystal,
                 deuterium: deuterium,
                 isExpeditionDebrisField,
+                coordinates: data.coords,
+                availableResources: data.availableResources,
             },
         };
     }

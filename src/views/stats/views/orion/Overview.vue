@@ -19,7 +19,7 @@
 
         <div class="tiles">
             <AnomalyTile
-                :label="`${statisticsStore.includeExpeditions ? texts.totalWithExpeditions : orion.totalValue} (${unit})`"
+                :label="`${totalLabel} (${unit})`"
                 :value="formatShort(totalValue)"
                 :title="formatInteger(totalValue)"
             >
@@ -31,6 +31,10 @@
                 <span
                     v-if="statisticsStore.includeExpeditions"
                     v-text="`${texts.includedExpeditions} ${formatShort(expeditionValue)}`"
+                />
+                <span
+                    v-if="statisticsStore.includeLostShips"
+                    v-text="`${texts.minusLostShips} ${formatShort(lostShips.value)}`"
                 />
             </AnomalyTile>
             <AnomalyTile
@@ -96,6 +100,37 @@
                     <span
                         v-if="expeditionCount > 0"
                         v-text="`Ø ${formatShort(expeditionValue / expeditionCount)} ${texts.perExpedition}`"
+                    />
+                </template>
+            </AnomalyTile>
+            <AnomalyTile
+                :label="`${texts.lostShips} (${unit})`"
+                :value="formatShort(lostShips.value)"
+                :title="texts.lostShipsInfo"
+            >
+                <span v-if="lostShips.combats == 0" v-text="texts.openCombatReports" />
+                <template v-else>
+                    <span
+                        v-text="
+                            `${orion.ships}: ${formatInteger(lostShips.amount)}, ${texts.combats}: ${formatInteger(lostShips.combats)}`
+                        "
+                    />
+                    <span
+                        v-if="lostShips.debrisValue > 0"
+                        v-text="
+                            `${formatShort(lostShips.shipValue)} − ${texts.debrisFields} ${formatShort(lostShips.debrisValue)}`
+                        "
+                    />
+                    <span
+                        v-for="ship in lostShipTypes"
+                        :key="ship"
+                        v-text="`${formatInteger(lostShips.ships[ship])} ${translations().ogame.ships[ship]}`"
+                    />
+                    <span
+                        v-if="lostShips.amount > 0 && summary.lithiumCosts > 0 && summary.valueWithCosts > 0"
+                        v-text="
+                            `${texts.afterLosses}: ${formatRatio(summary.valueWithCosts - lostShips.value, summary.lithiumCosts)} ${unit}/Li`
+                        "
                     />
                 </template>
             </AnomalyTile>
@@ -181,13 +216,6 @@
                     v-text="`${texts.since} ${formatDate(statisticsStore.firstCollection, 'date')}`"
                 />
             </AnomalyTile>
-            <AnomalyTile :label="`${texts.incomeSinceItems} (${unit})`" :value="formatIncome(incomeSinceItems)">
-                <span v-if="incomeSinceItems.days > 0" v-text="getIncomeDetails(incomeSinceItems)" />
-                <span>
-                    {{ texts.since }}
-                    <input type="date" :value="statisticsStore.itemsSince" @change="updateItemsSince($event)" />
-                </span>
-            </AnomalyTile>
             <AnomalyTile
                 :label="texts.amortization"
                 :value="
@@ -230,6 +258,7 @@ import { formatDate, formatNumber, translations } from '@stats/i18n';
 import { getItemValue, metalPackagePrice, shopDiscount } from '@stats/models/anomalies/itemValue';
 import { getMsuOrDsu } from '@stats/models/settings/getMsuOrDsu';
 import { ResourceTypes } from '@ogame-tracker/shared/models/ogame/resources/ResourceType';
+import { ShipTypes } from '@ogame-tracker/shared/models/ogame/ships/ShipTypes';
 import { computed, ref } from 'vue';
 
 const anomalyStore = useAnomalyStore();
@@ -254,8 +283,6 @@ const recent = computed(() => statisticsStore.recent);
 
 const totalIncome = computed(() => statisticsStore.totalIncome);
 
-const incomeSinceItems = computed(() => statisticsStore.incomeSinceItems);
-
 const amortization = computed(() => statisticsStore.amortization);
 
 const expeditionCount = computed(() => statisticsStore.selectedExpeditions.length);
@@ -264,8 +291,23 @@ const expeditionValue = computed(() =>
     statisticsStore.selectedExpeditions.reduce((acc, expedition) => acc + expedition.value, 0),
 );
 
+const lostShips = computed(() => statisticsStore.lostShips);
+
+const lostShipTypes = computed(() => ShipTypes.filter(ship => lostShips.value.ships[ship] > 0));
+
+const totalLabel = computed(() => {
+    const { includeExpeditions, includeLostShips } = statisticsStore;
+    if (includeLostShips) {
+        return includeExpeditions ? texts.value.totalWithExpeditionsAfterLosses : texts.value.totalAfterLosses;
+    }
+    return includeExpeditions ? texts.value.totalWithExpeditions : orion.value.totalValue;
+});
+
 const totalValue = computed(
-    () => summary.value.value + (statisticsStore.includeExpeditions ? expeditionValue.value : 0),
+    () =>
+        summary.value.value
+        + (statisticsStore.includeExpeditions ? expeditionValue.value : 0)
+        - (statisticsStore.includeLostShips ? lostShips.value.value : 0),
 );
 
 const netRatio = computed(() => {
@@ -315,10 +357,6 @@ const toBillions = (value: number | undefined) => (value == null ? '' : Math.rou
 function updateNumber(key: 'lithiumPerHour' | 'metalPerDay' | 'investment', event: Event, factor = 1) {
     const value = (event.target as HTMLInputElement).valueAsNumber;
     statisticsStore.updateSettings({ [key]: value > 0 ? value * factor : undefined });
-}
-
-function updateItemsSince(event: Event) {
-    statisticsStore.updateSettings({ itemsSince: (event.target as HTMLInputElement).value || undefined });
 }
 </script>
 

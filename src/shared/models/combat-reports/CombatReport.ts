@@ -17,6 +17,15 @@ export interface CombatReport {
         [ResourceType.deuterium]?: number;
     };
 
+    /**
+     * parts of the debris field collected by reapers in the combat, `undefined` for older reports.
+     * `byPlayer` is 0 if it is unknown whether the reapers belong to the player.
+     */
+    collectedByReapers?: {
+        total: Record<ResourceType, number>;
+        byPlayer: Record<ResourceType, number>;
+    };
+
     loot: {
         [ResourceType.metal]: number;
         [ResourceType.crystal]: number;

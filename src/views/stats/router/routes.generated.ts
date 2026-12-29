@@ -859,6 +859,11 @@ export default [
                         component: () => import("../views/orion/Items.vue"),
                     },
                     {
+                        name: "orion/lost-ships",
+                        path: "lost-ships",
+                        component: () => import("../views/orion/Lost-Ships.vue"),
+                    },
+                    {
                         name: "orion/overview",
                         path: "overview",
                         component: () => import("../views/orion/Overview.vue"),

@@ -26,6 +26,9 @@ export const useDebrisFieldReportStore = defineStore('debrisFieldReport', () => 
 
     const dailyResults = ref<Partial<Record<number, DailyDebrisFieldReportResult>>>({});
 
+    /** reports with known coordinates, needed to find the combat that created the debris field */
+    const reportsWithCoordinates = ref<DebrisFieldReport[]>([]);
+
     const internal_firstDate = ref<number | null>(null);
 
     const internal_count = ref(0);
@@ -94,6 +97,10 @@ export const useDebrisFieldReportStore = defineStore('debrisFieldReport', () => 
 
     function addDebrisFieldReportToDailyResult(report: DebrisFieldReport) {
         internal_count.value++;
+
+        if (report.coordinates != null) {
+            reportsWithCoordinates.value.push(report);
+        }
 
         const day = startOfDay(report.date).getTime();
 
@@ -173,6 +180,7 @@ export const useDebrisFieldReportStore = defineStore('debrisFieldReport', () => 
     return {
         ready,
         dailyResults,
+        reportsWithCoordinates,
         internal_firstDate,
         internal_count,
         internal_minId,

@@ -1,3 +1,4 @@
+import { Coordinates } from '../ogame/common/Coordinates';
 import { ResourceType } from '../ogame/resources/ResourceType';
 
 export interface DebrisFieldReport {
@@ -8,4 +9,10 @@ export interface DebrisFieldReport {
     [ResourceType.deuterium]?: number;
 
     isExpeditionDebrisField?: boolean;
+
+    /** `undefined` for reports tracked before the coordinates were saved */
+    coordinates?: Coordinates;
+
+    /** content of the debris field when the fleet arrived, `undefined` for older reports */
+    availableResources?: Record<ResourceType, number>;
 }

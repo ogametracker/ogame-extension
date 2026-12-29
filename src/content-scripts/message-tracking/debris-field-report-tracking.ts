@@ -130,6 +130,7 @@ function trackDebrisFieldReports(messages: Element[]) {
                 timestamp: date,
                 targetcoordinates: coords,
                 recycledresources: recycledResources,
+                debrisresources: availableResources,
             } = getMessageAttributes(element, {
                 timestamp: {
                     optional: false,
@@ -142,6 +143,11 @@ function trackDebrisFieldReports(messages: Element[]) {
                 recycledresources: {
                     optional: false,
                     conversion: json => JSON.parse(json) as { metal: number; crystal: number; deuterium: number },
+                },
+                debrisresources: {
+                    optional: true,
+                    conversion: json =>
+                        JSON.parse(json) as { metal: number; crystal: number; deuterium: number } | null,
                 },
             });
 
@@ -157,6 +163,14 @@ function trackDebrisFieldReports(messages: Element[]) {
                     id,
                     date,
                     coords,
+                    availableResources:
+                        availableResources == null
+                            ? undefined
+                            : {
+                                  metal: availableResources.metal ?? 0,
+                                  crystal: availableResources.crystal ?? 0,
+                                  deuterium: availableResources.deuterium ?? 0,
+                              },
                     resources: {
                         metal: recycledResources.metal ?? 0,
                         crystal: recycledResources.crystal ?? 0,
